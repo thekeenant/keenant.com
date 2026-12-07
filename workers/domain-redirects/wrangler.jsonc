@@ -1,0 +1,20 @@
+// Redirects unused domains to https://keenant.com/domains/ (see worker.js).
+// To add a domain: add its two routes here, add it to src/pages/domains.astro,
+// make sure its apex and www DNS records exist and are proxied (orange cloud),
+// then run `npx wrangler deploy` in this folder.
+{
+  "name": "domain-redirects",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "affect.app/*", "zone_name": "affect.app" },
+    { "pattern": "www.affect.app/*", "zone_name": "affect.app" },
+    { "pattern": "listlab.app/*", "zone_name": "listlab.app" },
+    { "pattern": "www.listlab.app/*", "zone_name": "listlab.app" },
+    { "pattern": "makealoadout.com/*", "zone_name": "makealoadout.com" },
+    { "pattern": "www.makealoadout.com/*", "zone_name": "makealoadout.com" },
+    { "pattern": "funkystudios.com/*", "zone_name": "funkystudios.com" },
+    { "pattern": "www.funkystudios.com/*", "zone_name": "funkystudios.com" }
+  ]
+}

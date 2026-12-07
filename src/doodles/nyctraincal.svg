@@ -1,0 +1,12 @@
+<svg viewBox="0 0 120 96" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M19 23 C 18 31, 18 33, 18 36 C 46 35, 74 36, 101 35 C 101 31, 101 27, 101 22 C 72 22, 46 23, 19 23 Z" fill="#ef4444" stroke="none" opacity="0.9"/>
+  <path d="M18 22 C 17 50, 18 70, 19 86 L 102 85 C 103 62, 102 40, 101 21 Z"/>
+  <path d="M18 36 C 46 35, 74 36, 101 35"/>
+  <path d="M36 14 l 1 14 M 82 13 l -1 14"/>
+  <path d="M45 37 C 45 55, 46 70, 45 85 M 73 36 C 74 52, 73 70, 74 85" stroke-width="1" opacity="0.35"/>
+  <rect x="24" y="44" width="16" height="9" rx="2.5" fill="#fccc0a" stroke="none" transform="rotate(-2 32 48)"/>
+  <rect x="50" y="57" width="18" height="9" rx="2.5" fill="#00933c" stroke="none" transform="rotate(1.5 59 61)"/>
+  <rect x="24" y="70" width="15" height="9" rx="2.5" fill="#b933ad" stroke="none" transform="rotate(1 31 74)"/>
+  <circle cx="87" cy="66" r="11" fill="#0039a6" stroke="none"/>
+  <text x="87" y="71" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" stroke="none" font-family="Helvetica, Arial, sans-serif">A</text>
+</svg>

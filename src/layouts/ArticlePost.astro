@@ -2,6 +2,7 @@
 import BaseLayout from "./BaseLayout.astro";
 import TagButton from "../components/TagButton.astro";
 import { authorName } from "@lib/site";
+import { doodleSvg } from "@lib/doodles";
 
 interface Props {
   title: string;
@@ -9,11 +10,14 @@ interface Props {
   date: Date;
   tags?: string[];
   slug?: string;
+  doodle?: string;
 }
 
-const { title, description, date, tags, slug } = Astro.props;
+const { title, description, date, tags, slug, doodle } = Astro.props;
+const doodleMarkup = doodleSvg(doodle);
 const formattedDate = new Date(date).toLocaleDateString("en-US", {
-  year: "numeric",
+  timeZone: "UTC",
+                  year: "numeric",
   month: "long",
   day: "numeric",
 });
@@ -24,9 +28,19 @@ const formattedDate = new Date(date).toLocaleDateString("en-US", {
   description={description}
   canonical={`${import.meta.env.SITE}/articles/${slug}`}
   type="article"
+  image={doodleMarkup ? `/previews/${slug}.png` : undefined}
 >
   <article class="prose prose-lg dark:prose-invert max-w-none">
     <header class="mb-8 not-prose">
+      {
+        doodleMarkup && (
+          <div
+            class="float-right ml-4 mb-2 w-24 sm:w-32 text-gray-700 dark:text-gray-300"
+            aria-hidden="true"
+            set:html={doodleMarkup}
+          />
+        )
+      }
       <h1 class="text-4xl font-bold mb-4">{title}</h1>
       <div
         class="flex flex-wrap items-center gap-x-4 gap-y-0 text-gray-600 dark:text-gray-400 text-sm"
@@ -91,7 +105,45 @@ const formattedDate = new Date(date).toLocaleDateString("en-US", {
           }
         </div>
       </div>
+      <div class="clear-both"></div>
     </header>
     <slot />
   </article>
 </BaseLayout>
+
+<script is:inline>
+  (function () {
+    function renderMermaid(mermaid) {
+      var isDark = document.documentElement.classList.contains("dark");
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+      });
+      document.querySelectorAll("pre.mermaid").forEach(function (el) {
+        var src = el.getAttribute("data-src");
+        if (src) {
+          el.removeAttribute("data-processed");
+          el.innerHTML = src;
+        }
+      });
+      mermaid.run({ nodes: document.querySelectorAll("pre.mermaid") });
+    }
+
+    import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs").then(
+      function (m) {
+        var mermaid = m.default;
+        document.querySelectorAll("pre.mermaid").forEach(function (el) {
+          el.setAttribute("data-src", el.textContent);
+        });
+        renderMermaid(mermaid);
+
+        new MutationObserver(function () {
+          renderMermaid(mermaid);
+        }).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["class"],
+        });
+      },
+    );
+  })();
+</script>

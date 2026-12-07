@@ -5,6 +5,7 @@ export interface ArticleLike {
   slug?: string;
   author?: string;
   body?: string; // plain or markdown text from the article body
+  doodle?: string; // the article's doodle as inline SVG markup
 }
 
 export function fuzzyMatch(

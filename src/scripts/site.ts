@@ -215,11 +215,13 @@ function filterArticles(query: string) {
           (article, i) => `
               <div data-index="${i}" id="search-result-${i}" role="option" aria-selected="false">
                 <a href="/articles/${article.slug}" class="block p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                  ${article.doodle ? `<div class="float-right ml-3 w-16 text-gray-700 dark:text-gray-300" aria-hidden="true">${article.doodle}</div>` : ""}
                   <h3 class="font-semibold mb-1">${article.title}</h3>
                   <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">${article.description}</p>
                   <div class="flex gap-2">
                     ${(article.tags || []).map((tag) => `<button data-tag="${tag}" class="tag-button px-2 py-1 bg-gray-200 dark:bg-gray-800 rounded text-xs">${tag}</button>`).join("")}
                   </div>
+                  <div class="clear-both"></div>
                 </a>
               </div>
             `,

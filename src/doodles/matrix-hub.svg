@@ -1,0 +1,8 @@
+<svg viewBox="0 0 120 96" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M8 30 C 40 28, 80 29, 112 31 L 111 66 C 80 68, 40 67, 9 66 Z" fill="#111827"/>
+  <path d="M30 66 l -4 12 M 90 67 l 4 12"/>
+  <circle cx="24" cy="48" r="8" fill="#a7a9ac" stroke="none"/>
+  <text x="24" y="52.5" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" stroke="none" font-family="Helvetica, Arial, sans-serif">L</text>
+  <text x="70" y="53" text-anchor="middle" font-size="14" fill="#fbbf24" stroke="none" font-family="ui-monospace, monospace" font-weight="700" letter-spacing="1">7m 15m</text>
+  <path d="M16 38 h 88 M 16 60 h 88" stroke="#f59e0b" stroke-width="1" stroke-dasharray="1 4" opacity="0.5"/>
+</svg>

@@ -1,0 +1,43 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+// Domains I own but don't use. Each one redirects here with ?d=<domain>.
+const domains = ["affect.app", "listlab.app", "makealoadout.com", "funkystudios.com"];
+const email = "keenan@keenant.com";
+---
+
+<BaseLayout
+  title="Domains for sale"
+  description="Domains I own and would sell."
+  canonical="https://keenant.com/domains"
+>
+  <div class="max-w-2xl mx-auto py-16">
+    <h1 class="text-4xl font-bold mb-6">
+      Want <span id="domain-name">one of these domains</span>?
+    </h1>
+    <p class="text-lg mb-6">
+      I own these domains and don't use them. If you'd like one, email me your offer at
+      <a id="offer-link" class="underline" href={`mailto:${email}?subject=${encodeURIComponent("Domain offer")}`}
+        >{email}</a
+      >.
+    </p>
+    <ul class="list-disc pl-6 space-y-1 mb-6">
+      {domains.map((d) => (
+        <li>
+          <a class="underline" href={`mailto:${email}?subject=${encodeURIComponent(`Offer for ${d}`)}`}>{d}</a>
+        </li>
+      ))}
+    </ul>
+    <p class="text-gray-600 dark:text-gray-400">Please include the domain and your offer.</p>
+  </div>
+
+  <script is:inline define:vars={{ domains, email }}>
+    // When a visitor arrives from one of the domains (?d=affect.app), name it.
+    const d = new URLSearchParams(location.search).get("d");
+    if (d && domains.includes(d)) {
+      document.getElementById("domain-name").textContent = d;
+      document.getElementById("offer-link").href =
+        `mailto:${email}?subject=${encodeURIComponent(`Offer for ${d}`)}`;
+    }
+  </script>
+</BaseLayout>

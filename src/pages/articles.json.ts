@@ -1,5 +1,6 @@
 import { getCollection } from "astro:content";
 import { authorName } from "@lib/site";
+import { doodleSvg } from "@lib/doodles";
 
 export const prerender = true;
 
@@ -15,6 +16,7 @@ export async function GET() {
       date: article.data.date.toISOString(),
       tags: article.data.tags || [],
       author: authorName,
+      doodle: doodleSvg(article.data.doodle),
       // include raw markdown/content so client-side search can match article body
       body: (article.body as string) || "",
     }))

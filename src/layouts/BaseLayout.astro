@@ -8,6 +8,8 @@ interface Props {
 }
 
 const { title, description, canonical, image, type } = Astro.props;
+// Absolute site URL for og:image (link previews need a full URL).
+const site = Astro.site ?? Astro.url;
 
 // Resolve page title: prefer explicit prop, then markdown frontmatter, otherwise site name
 const resolvedTitle =
@@ -27,24 +29,25 @@ import "../styles/global.css";
     <meta name="description" content={description || "Personal site"} />
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="canonical" href={canonical || (import.meta.env.SITE || 'https://keenant.com')} />
     <meta property="og:title" content={resolvedTitle} />
     <meta property="og:description" content={description || "Personal site"} />
     <meta property="og:type" content={type || ((Astro.props as any)?.frontmatter?.date ? 'article' : 'website')} />
     <meta property="og:url" content={canonical || (import.meta.env.SITE || 'https://keenant.com')} />
-    <meta property="og:image" content={image || '/favicon-32x32.png'} />
+    <meta property="og:image" content={new URL(image || "/android-chrome-512x512.png", site).href} />
     <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
-    <meta name="twitter:site" content="@your-twitter" />
-    <script type="application/ld+json" is:inline>
-      {JSON.stringify({
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify({
         "@context": "https://schema.org",
         "@type": "WebSite",
         name: resolvedTitle,
-        url: import.meta.env.SITE || 'https://keenant.com',
+        url: site,
       })}
-    </script>
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
     <link

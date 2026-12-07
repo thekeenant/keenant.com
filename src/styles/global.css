@@ -268,3 +268,41 @@
 .search-result--active a {
   @apply outline-none;
 }
+
+/* Footnotes: highlight where a footnote link (or its back link) lands, so the
+   reader can see which reference or which spot in the text they jumped to. */
+li[id^="user-content-fn-"],
+a[id^="user-content-fnref-"] {
+  scroll-margin-top: 6rem;
+}
+li[id^="user-content-fn-"]:target {
+  background: rgb(245 158 11 / 0.15);
+  border-radius: 0.375rem;
+  animation: footnote-flash 1.6s ease-out;
+}
+a[id^="user-content-fnref-"]:target {
+  background: rgb(245 158 11 / 0.45);
+  border-radius: 0.3rem;
+  padding: 0.05em 0.4em;
+  animation: footnote-flash 1.6s ease-out;
+}
+@keyframes footnote-flash {
+  0% { background: rgb(245 158 11 / 0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  li[id^="user-content-fn-"]:target,
+  a[id^="user-content-fnref-"]:target { animation: none; }
+}
+
+/* A code block with its broken lines marked: amber where the trouble starts,
+   red where it breaks. Lines are Shiki's .line spans, counted from 1. */
+.code-bug .line { display: inline-block; width: 100%; padding-right: 1rem; }
+.code-bug .line:nth-child(2) {
+  background: rgb(245 158 11 / 0.16);
+  box-shadow: inset 3px 0 #f59e0b;
+}
+.code-bug .line:nth-child(9),
+.code-bug .line:nth-child(10) {
+  background: rgb(239 68 68 / 0.2);
+  box-shadow: inset 3px 0 #ef4444;
+}

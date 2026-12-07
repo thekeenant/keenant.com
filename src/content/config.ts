@@ -8,6 +8,8 @@ const articles = defineCollection({
     date: z.coerce.date(),
     draft: z.boolean().optional(),
     unlisted: z.boolean().optional(),
+    /** File name (without .svg) of a small doodle in src/doodles, shown on the home page. */
+    doodle: z.string().optional(),
     tags: z
       .array(
         z.string().refine((tag) => !tag.includes(" "), {
