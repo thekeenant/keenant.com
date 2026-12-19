@@ -15,6 +15,7 @@ export async function GET() {
 
   const pages: SitemapEntry[] = [
     { url: `${base}/`, changefreq: "daily", priority: 0.8 },
+    { url: `${base}/articles`, changefreq: "weekly", priority: 0.7 },
   ];
 
   for (const post of articles) {
