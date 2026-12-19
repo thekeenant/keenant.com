@@ -2,7 +2,7 @@
 title: "Use a tablet for your next dinner party"
 slug: dinner-party-tablet
 description: "Put the drinks menu on an e-ink tablet, with each recipe on the page behind it, and let guests sign up for what they want."
-date: 2026-12-18
+date: 2026-12-19
 handwritten: true
 tags: ["ai", "remarkable", "hosting"]
 ---
