@@ -1,18 +1,18 @@
 ---
-// Shown at the top of every article not marked handwritten: says it was
-// written with AI help and why, and links to the home page's note on AI.
+// Shown at the top of every article not marked handwritten: says AI helped
+// write it and what kind of piece it is, and links to the home page's note on AI.
 // An article can give its own reason with an `aiNote:` frontmatter line.
 interface Props {
   reason?: string;
 }
 const {
-  reason = "I'd rather spend my time building than writing, but I hope this is useful to someone.",
+  reason = "It's a write-up of how the project works, not a creative piece, so if AI-assisted writing isn't for you, feel free to skip it.",
 } = Astro.props;
 ---
 
 <p
   class="not-prose mb-8 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/60 px-4 py-3 text-sm text-gray-600 dark:text-gray-400"
 >
-  Written with AI's help: {reason}
+  Heads up: AI helped write this article. {reason}
   <a href="/#on-ai" class="underline hover:no-underline">More on how I use AI</a>.
 </p>
