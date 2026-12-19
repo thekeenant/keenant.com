@@ -108,7 +108,7 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
           </li>
         ))}
         <li class="relative flex flex-col border border-dashed border-gray-300 dark:border-gray-700 p-6 sm:aspect-square">
-          <div class="text-gray-700 dark:text-gray-300 mb-5 w-20 shrink-0" aria-hidden="true" set:html={doodleFor("mczone")} />
+          <div class="text-gray-700 dark:text-gray-300 mb-5 w-28 shrink-0" aria-hidden="true" set:html={doodleFor("mczone")} />
           <h3 class="text-2xl font-bold mb-2"><a href="https://mczone.co" class="after:absolute after:inset-0 focus:outline-none focus-visible:underline">MC Zone and Avicus</a></h3>
           <p class="text-gray-600 dark:text-gray-400 mb-4">
             As a teenager, in 2012, I started MC Zone, a Minecraft server network for minigames like The Walls and Survival Games. At its peak 3,500 people played at once. In 2013 it became the Avicus Network, which ran until 2018.
@@ -119,6 +119,7 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
           </div>
         </li>
         <li class="relative flex flex-col border border-dashed border-gray-300 dark:border-gray-700 p-6 sm:aspect-square">
+          <div class="text-gray-700 dark:text-gray-300 mb-5 w-28 shrink-0" aria-hidden="true" set:html={doodleFor("everything-else")} />
           <h3 class="text-2xl font-bold mb-2"><a href="https://github.com/thekeenant" class="after:absolute after:inset-0 focus:outline-none focus-visible:underline">Everything else</a></h3>
           <p class="text-gray-600 dark:text-gray-400 mb-4">
             Older and smaller work, from game server plugins to Flutter libraries, is on GitHub.
