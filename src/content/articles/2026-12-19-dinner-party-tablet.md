@@ -9,6 +9,10 @@ tags: ["ai", "remarkable", "hosting"]
 
 I used a reMarkable.
 
+<figure>
+  <img src="/articles/dinner-party-tablet/menu.webp" alt="A reMarkable tablet on a stand on a kitchen counter, showing a menu titled Drinks Tonight: cocktails, drinks with no alcohol and the basics, each with its ingredients" class="rounded-lg w-full max-w-md mx-auto" width="1200" height="1600" />
+</figure>
+
 1. Build your menu on your computer, or with AI if you want.
 2. Set up the [reMarkable MCP server](https://github.com/sammorrowdrums/remarkable-mcp), self-hosted, and tell Claude to put the menu on the tablet.
 3. Secret tip: have Claude write up each recipe and put it on the next page, so you can flip over and see how to make it.
