@@ -1,0 +1,102 @@
+---
+// Roughly how much of my job AI does over time, as a simple graph. A sketch, not
+// data: a slow creep for years, broken by two jumps, ChatGPT and Claude Opus 5.5.
+const F = "'Comic Sans MS', 'Comic Neue', sans-serif";
+const AX = 180, AX1 = 700, AY = 200, AY1 = -182;
+const YEAR0 = 2022, YEAR1 = 2029;
+const x = (year: number) => AX + 10 + ((year - YEAR0) / (YEAR1 - YEAR0)) * (AX1 - AX - 20);
+
+// A slow creep with two near-vertical steps, then an exponential guess at the
+// future. value 0..1 maps to 200..-60 (the top ticks are above 1).
+const step = (t: number, at: number, height: number) => height / (1 + Math.exp(-(t - at) / 0.012));
+const v = (t: number) =>
+  0.03 +
+  0.03 * (t - YEAR0) +
+  step(t, 2022.91, 0.12) +
+  step(t, 2026.72, 0.35) +
+  (t > 2026.95 ? 0.15 * (Math.exp(0.9 * (t - 2026.95)) - 1) : 0);
+const yOf = (t: number) => AY - v(t) * 260;
+// The y labels are milestones, placed where the one curve passes them: now is
+// "I haven't opened my IDE", and the top lands around the end of 2028.
+const yTicks = [
+  { y: 200, lines: ["0%"] },
+  { y: yOf(2025.0), lines: ["\"bruh it doesn't compile\""] },
+  { y: yOf(2026.95), lines: ["\"I haven't opened", "my IDE in 6 months\""] },
+  { y: yOf(2027.6), lines: ["\"I don't even write", "design docs anymore\""] },
+  { y: yOf(2028.25), lines: ["\"It suggests what to build,", "I mostly say yes\""] },
+  { y: yOf(2028.9), lines: ["\"I don't recognize", "my job anymore\""] },
+];
+// at: year (fractional); label offset from the dot and anchor.
+const points = [
+  // Google's ML code completion for its own engineers, announced July 2022.
+  // Claude Opus 5.5 came out September 22, 2026.
+  { at: 2022.56, label: "autocomplete", lx: -8, ly: -46, anchor: "start", leader: true },
+  { at: 2022.91, label: "ChatGPT", lx: 12, ly: 22, anchor: "start" },
+  { at: 2026.72, label: "Claude Opus 5.5", lx: 10, ly: 20, anchor: "start" },
+  { at: 2026.95, label: "now", lx: -12, ly: -6, anchor: "end" },
+].map((p) => ({ ...p, y: yOf(p.at) }));
+const sample = (t0: number, t1: number) => {
+  const out: string[] = [];
+  for (let t = t0; t <= t1 + 1e-9; t += 0.004) out.push(`${x(t).toFixed(1)} ${Math.max(yOf(t), -40).toFixed(1)}`);
+  return "M" + out.join(" L");
+};
+const curve = sample(2022.56, 2026.95);
+// Where it goes next. I'm fairly sure AI will soon write almost all of my
+// design docs, so that part is one line; past that, it could stop there, go
+// a bit further, or go all the way.
+const T0 = 2026.95, T1 = 2029;
+const path = (f: (t: number) => number, t0: number, t1: number) => {
+  const out: string[] = [];
+  for (let t = t0; t <= t1 + 1e-9; t += 0.02) out.push(`${x(t).toFixed(1)} ${f(t).toFixed(1)}`);
+  return "M" + out.join(" L");
+};
+const DOCS = yTicks[3].y, SAYS_YES = yTicks[4].y, TOP = yTicks[5].y;
+const fut = yOf;
+let TB = T0;
+while (fut(TB) > DOCS) TB += 0.005;
+const tTop = 2028.9;
+const soon = path(fut, T0, TB);
+const futures = [
+  { d: path(fut, TB, tTop), lx: x(tTop) + 8, ly: TOP + 4, label: "all the way?" },
+  { d: path((t) => DOCS - (DOCS - SAYS_YES) * Math.tanh((DOCS - yOf(t)) / (DOCS - SAYS_YES)), TB, T1), lx: x(T1) + 8, ly: SAYS_YES + 6, label: "a bit further?" },
+  { d: path(() => DOCS, TB, T1), lx: x(T1) + 8, ly: DOCS + 4, label: "stops here?" },
+];
+const pts = points.map((p) => [x(p.at), p.y]);
+const now = pts[pts.length - 1];
+const years = Array.from({ length: YEAR1 - YEAR0 + 1 }, (_, i) => YEAR0 + i);
+---
+
+<figure class="not-prose my-8">
+  <svg viewBox="0 -212 800 452" class="w-full max-w-2xl mx-auto text-gray-700 dark:text-gray-300" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A graph of how much AI does my job, from 2022 to 2029. The curve creeps up slowly from autocomplete, jumps once at ChatGPT in late 2022, creeps again past bruh it doesn't compile, then jumps a lot further at Claude Opus 5.5 in late 2026, up to now, at: I haven't opened my IDE in 6 months. Dashed, it rises soon to: I don't even write design docs anymore. From there it splits three ways: it stops there, goes a bit further to: It suggests what to build, I mostly say yes, or goes all the way to: I don't recognize my job anymore, around the end of 2028.">
+    <text x={AX} y="-198" font-size="14" font-weight="700" font-family={F} fill="currentColor" stroke="none">how much AI does my job</text>
+    <path d={`M${AX} ${AY1} L ${AX} ${AY} L ${AX1} ${AY}`} stroke-width="1.8" />
+    {yTicks.map((t) => (
+      <g>
+        <path d={`M${AX - 5} ${t.y} L ${AX} ${t.y}`} stroke-width="1.6" />
+        <text x={AX - 10} y={t.y + 4 - (t.lines.length - 1) * 7} text-anchor="end" font-size="13" font-family={F} fill="currentColor" stroke="none" opacity="0.8">{t.lines[0]}{t.lines[1] && <tspan x={AX - 10} dy="14">{t.lines[1]}</tspan>}</text>
+      </g>
+    ))}
+    {years.map((yr) => (
+      <g>
+        <path d={`M${x(yr)} ${AY} l 0 5`} stroke-width="1.6" />
+        <text x={x(yr)} y={AY + 22} text-anchor="middle" font-size="13" font-family={F} fill="currentColor" stroke="none" opacity="0.8">{yr}</text>
+      </g>
+    ))}
+    <path d={curve} stroke="#16a34a" stroke-width="3.5" />
+    <path d={`M${x(T0)} ${AY1} L ${x(T0)} ${AY}`} stroke-width="1" stroke-dasharray="2 4" opacity="0.4" />
+    <path d={soon} stroke="#16a34a" stroke-width="2.8" stroke-dasharray="7 4" />
+    {futures.map((f) => (
+      <g>
+        <path d={f.d} stroke="#16a34a" stroke-width="2.2" stroke-dasharray="4 5" opacity="0.8" />
+        <text x={f.lx} y={f.ly} font-size="13" font-family={F} fill="#16a34a" stroke="none">{f.label}</text>
+      </g>
+    ))}
+    {points.map((p) => (
+      <g>
+        <circle cx={x(p.at)} cy={p.y} r="5" fill="#16a34a" stroke="none" />
+        {p.leader && <path d={`M${x(p.at)} ${p.y - 7} L ${x(p.at) + p.lx + (p.anchor === "end" ? 4 : -4)} ${p.y + p.ly + 4}`} stroke-width="0.9" opacity="0.5" />}
+        <text x={x(p.at) + p.lx} y={p.y + p.ly} text-anchor={p.anchor} font-size="13" font-family={F} fill="currentColor" stroke="none">{p.label}</text>
+      </g>
+    ))}
+  </svg>
+</figure>

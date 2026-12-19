@@ -1,0 +1,19 @@
+---
+// An article's doodle, wherever it shows up on a page (home page list, article
+// header). Most are static SVGs from src/doodles/; a few are animated
+// components. Both go through here, so a doodle looks the same everywhere.
+// (Search results and link previews can't run scripts, so they always use the
+// static SVG.)
+import { doodleSvg } from "@lib/doodles";
+import MiniLandscape from "./MiniLandscape.astro";
+
+const ANIMATED: Record<string, typeof MiniLandscape> = {
+  "on-ai": MiniLandscape,
+};
+
+const { name } = Astro.props as { name?: string };
+const Animated = name ? ANIMATED[name] : undefined;
+const svg = doodleSvg(name);
+---
+
+{Animated ? <Animated /> : svg && <Fragment set:html={svg} />}

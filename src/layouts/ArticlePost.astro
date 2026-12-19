@@ -1,8 +1,11 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
 import TagButton from "../components/TagButton.astro";
+import OriginBadge from "../components/OriginBadge.astro";
+import AiNote from "../components/AiNote.astro";
 import { authorName } from "@lib/site";
 import { doodleSvg } from "@lib/doodles";
+import Doodle from "../components/Doodle.astro";
 
 interface Props {
   title: string;
@@ -11,9 +14,13 @@ interface Props {
   tags?: string[];
   slug?: string;
   doodle?: string;
+  handwritten?: boolean;
+  aiNote?: string;
+  headings?: { depth: number; slug: string; text: string }[];
 }
 
-const { title, description, date, tags, slug, doodle } = Astro.props;
+const { title, description, date, tags, slug, doodle, handwritten, aiNote, headings = [] } = Astro.props;
+const sections = headings.filter((h) => h.depth === 2);
 const doodleMarkup = doodleSvg(doodle);
 const formattedDate = new Date(date).toLocaleDateString("en-US", {
   timeZone: "UTC",
@@ -37,8 +44,9 @@ const formattedDate = new Date(date).toLocaleDateString("en-US", {
           <div
             class="float-right ml-4 mb-2 w-24 sm:w-32 text-gray-700 dark:text-gray-300"
             aria-hidden="true"
-            set:html={doodleMarkup}
-          />
+          >
+            <Doodle name={doodle} />
+          </div>
         )
       }
       <h1 class="text-4xl font-bold mb-4">{title}</h1>
@@ -47,7 +55,7 @@ const formattedDate = new Date(date).toLocaleDateString("en-US", {
       >
         <div class="flex items-center gap-x-4 gap-y-2 flex-wrap">
           <time datetime={date.toISOString()}>{formattedDate}</time>
-          <a href="/about" class="text-sm font-medium hover:underline"
+          <a href="/" class="text-sm font-medium hover:underline"
             >{authorName}</a
           >
 
@@ -94,6 +102,7 @@ const formattedDate = new Date(date).toLocaleDateString("en-US", {
             </svg>
             <span class="share-label">Share</span>
           </button>
+          <OriginBadge handwritten={handwritten} />
           {
             tags && tags.length > 0 && (
               <div class="flex gap-2 flex-wrap">
@@ -107,8 +116,151 @@ const formattedDate = new Date(date).toLocaleDateString("en-US", {
       </div>
       <div class="clear-both"></div>
     </header>
+    {
+      sections.length >= 3 && (
+        <nav class="article-toc not-prose" aria-label="Sections">
+          <p class="article-toc-title">Contents</p>
+          <ol>
+            {sections.map((h) => (
+              <li>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+          <a href="#" class="toc-top to-top-link">↑ Back to top</a>
+        </nav>
+      )
+    }
+    {!handwritten && <AiNote reason={aiNote} />}
     <slot />
   </article>
+  <a href="#" class="to-top to-top-link" aria-label="Back to top" hidden>↑</a>
+  <script is:inline>
+    // A small # link next to each section heading, so any section can be linked to.
+    document.querySelectorAll("article.prose :is(h2, h3)[id]").forEach(function (h) {
+      if (h.querySelector(".heading-link")) return;
+      var a = document.createElement("a");
+      a.href = "#" + h.id;
+      a.className = "heading-link";
+      a.setAttribute("aria-label", "Link to this section");
+      a.textContent = "#";
+      h.appendChild(a);
+    });
+
+    // Show the back-to-top button once you've scrolled a screen down.
+    (function () {
+      var btn = document.querySelector(".to-top");
+      if (!btn) return;
+      function update() { btn.hidden = window.scrollY < window.innerHeight; }
+      window.addEventListener("scroll", update, { passive: true });
+      update();
+      document.querySelectorAll(".to-top-link").forEach(function (link) {
+        link.addEventListener("click", function (e) {
+          e.preventDefault();
+          var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+          history.replaceState(null, "", location.pathname + location.search);
+        });
+      });
+    })();
+
+    // Highlight the section you're reading in the contents list.
+    (function () {
+      var links = Array.prototype.slice.call(document.querySelectorAll(".article-toc a"));
+      if (!links.length) return;
+      var heads = links.map(function (a) {
+        return document.getElementById(a.getAttribute("href").slice(1));
+      });
+      function update() {
+        var line = window.innerHeight * 0.3;
+        var idx = -1;
+        heads.forEach(function (h, i) {
+          if (h && h.getBoundingClientRect().top <= line) idx = i;
+        });
+        links.forEach(function (a, i) { a.classList.toggle("is-current", i === idx); });
+      }
+      window.addEventListener("scroll", update, { passive: true });
+      update();
+    })();
+  </script>
+  <style is:global>
+    .to-top {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      width: 2.75rem;
+      height: 2.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #374151;
+      font-size: 1.25rem;
+      text-decoration: none;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+      z-index: 40;
+    }
+    .to-top[hidden] { display: none; }
+    .dark .to-top { background: #1f2937; border-color: #4b5563; color: #e5e7eb; }
+    .to-top:hover { background: #f3f4f6; }
+    .dark .to-top:hover { background: #374151; }
+
+    /* Contents: a box at the top on small screens, a column in the right margin on wide ones. */
+    .article-toc {
+      margin: 0 0 2rem;
+      padding: 0.75rem 1rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.5rem;
+      font-size: 0.95rem;
+    }
+    .dark .article-toc { border-color: #374151; }
+    .article-toc-title {
+      margin: 0 0 0.4rem;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #6b7280;
+    }
+    .article-toc ol { list-style: none; margin: 0; padding: 0; }
+    .article-toc li { margin: 0.2rem 0; }
+    .article-toc a { color: #4b5563; text-decoration: none; }
+    .dark .article-toc a { color: #9ca3af; }
+    .article-toc a:hover { text-decoration: underline; }
+    .article-toc a.is-current { color: #111827; font-weight: 600; }
+    .article-toc .toc-top { display: none; margin-top: 0.75rem; font-size: 0.85rem; }
+    .dark .article-toc a.is-current { color: #f3f4f6; }
+    @media (min-width: 1280px) {
+      .article-toc {
+        position: fixed;
+        top: 7rem;
+        right: calc((100vw - 56rem) / 4 - 5rem);
+        width: 10rem;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        font-size: 0.9rem;
+        max-height: calc(100vh - 13rem);
+        overflow-y: auto;
+      }
+    }
+    .heading-link {
+      margin-left: 0.4em;
+      color: #9ca3af;
+      text-decoration: none !important;
+      font-weight: 400;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    :is(h2, h3):hover > .heading-link,
+    .heading-link:focus { opacity: 1; }
+    @media (hover: none) { .heading-link { opacity: 0.6; } }
+    article.prose :is(h2, h3)[id] { scroll-margin-top: 1.5rem; }
+    article.prose :is(h2, h3) { clear: both; }
+    article.prose :is(h2, h3) { clear: both; }
+  </style>
 </BaseLayout>
 
 <script is:inline>

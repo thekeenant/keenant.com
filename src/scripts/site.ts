@@ -363,3 +363,50 @@ if (initialOpen) {
   if (searchOverlay) searchOverlay.style.display = "flex";
   loadArticles().then(() => filterArticles(initialQuery));
 }
+
+
+// Live embeds: a <figure data-embed="https://…"> holds screenshots, and once the embedded page
+// reports its height (gedcheck's { gedcheckEmbed, height } message) the live frame replaces
+// them. Until then, or if it never loads, the screenshots stay. The frame follows the site theme.
+function mountEmbeds(): void {
+  const figures = document.querySelectorAll<HTMLElement>("figure[data-embed]");
+  if (figures.length === 0) return;
+  const themed = (src: string): string => {
+    const u = new URL(src);
+    u.searchParams.set("theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+    return u.toString();
+  };
+  const frames: { frame: HTMLIFrameElement; src: string }[] = [];
+  figures.forEach((fig) => {
+    const src = fig.dataset["embed"];
+    if (!src) return;
+    const frame = document.createElement("iframe");
+    frame.title = fig.dataset["embedTitle"] ?? "Embedded chart";
+    // Until it reports its height the frame lies, invisible, over the
+    // screenshots. Not hidden, zero-height or off-screen: Chrome stops drawing
+    // a frame from another site in those states, so it would never measure
+    // itself and the screenshots would stay for good.
+    frame.allow = "fullscreen";
+    frame.className = "w-full rounded-lg border-0";
+    frame.style.cssText = "position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none";
+    fig.style.position = "relative";
+    frame.src = themed(src);
+    fig.prepend(frame);
+    frames.push({ frame, src });
+  });
+  window.addEventListener("message", (e) => {
+    const d = e.data as { gedcheckEmbed?: string; height?: number } | null;
+    if (!d || typeof d.height !== "number") return;
+    const hit = frames.find((f) => f.frame.contentWindow === e.source);
+    if (!hit) return;
+    hit.frame.style.cssText = `height:${Math.ceil(d.height)}px`;
+    hit.frame.parentElement?.querySelectorAll(":scope > img").forEach((img) => img.remove());
+  });
+  new MutationObserver(() => {
+    for (const { frame, src } of frames) {
+      const next = themed(src);
+      if (frame.src !== next) frame.src = next;
+    }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+}
+mountEmbeds();

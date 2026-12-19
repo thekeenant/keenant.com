@@ -1,0 +1,15 @@
+---
+// An Instagram reel, cropped to just the video. Instagram has no video-only
+// embed, so this shows the full embed through a window that hides its header,
+// likes and comments. The offsets match the embed at 400x700, where the 9:16
+// video sits at x 57-328, y 53-533.
+interface Props { url: string; caption?: string }
+const { url, caption } = Astro.props;
+const embed = url.replace(/\?.*$/, "").replace(/\/?$/, "/") + "embed/";
+---
+<figure class="not-prose m-0">
+  <div class="mx-auto overflow-hidden rounded-lg bg-black" style="width: 268px; height: 476px; position: relative">
+    <iframe src={embed} width="400" height="700" style="position: absolute; left: -59px; top: -55px; border: 0" loading="lazy" allowfullscreen title={caption ?? "Instagram video"}></iframe>
+  </div>
+  {caption && <figcaption class="text-center text-sm text-gray-500 dark:text-gray-400 mt-2">{caption}</figcaption>}
+</figure>

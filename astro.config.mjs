@@ -10,6 +10,8 @@ const srcDir = fileURLToPath(new URL("./src", import.meta.url));
 // https://astro.build/config
 export default defineConfig({
   output: "static",
+  // The About page moved onto the home page.
+  redirects: { "/about": "/" },
   site: "https://keenant.com",
   base: process.env.BASE_PATH || "/",
   server: {
@@ -35,6 +37,8 @@ export default defineConfig({
     rehypePlugins: [rehypeKatex],
   },
   vite: {
+    // Let the dev server answer on the tailnet (tailscale serve) too.
+    server: { allowedHosts: [".ts.net"] },
     resolve: {
       alias: {
         "@lib": path.resolve(srcDir, "lib"),

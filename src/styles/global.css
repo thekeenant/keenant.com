@@ -306,3 +306,502 @@ a[id^="user-content-fnref-"]:target {
   background: rgb(239 68 68 / 0.2);
   box-shadow: inset 3px 0 #ef4444;
 }
+
+/* Small tooltips in the site's own style (not the browser's title tooltip).
+   Shown on hover, keyboard focus and tap (tapping focuses the element). */
+.tip { position: relative; }
+.tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translate(-50%, 4px);
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.375rem;
+  background: #111827;
+  color: #f9fafb;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 120ms, transform 120ms;
+}
+.dark .tip::after { background: #f3f4f6; color: #111827; }
+.tip:hover::after,
+.tip:focus-visible::after,
+.tip:focus::after { opacity: 1; transform: translate(-50%, 0); }
+.tip:focus { outline: none; }
+.tip:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .tip::after { transition: none; } }
+
+/* The crab rave, started by pressing Ferris on the home page (src/scripts/crab-rave.ts). One
+   beat of Crab Rave is 0.48s; every crab moves on it, each with its own offset. */
+@keyframes crab-bounce {
+  0% { transform: translateY(0) scale(1.12, 0.86) rotate(var(--tilt, 0deg)); }
+  35% { transform: translateY(-20%) scale(0.94, 1.08) rotate(calc(var(--tilt, 0deg) * -1)); }
+  65% { transform: translateY(-14%) scale(0.97, 1.04) rotate(calc(var(--tilt, 0deg) * -1)); }
+  100% { transform: translateY(0) scale(1.12, 0.86) rotate(var(--tilt, 0deg)); }
+}
+@keyframes crab-sway {
+  0%, 100% { transform: translateY(0) rotate(calc(var(--tilt, 0deg) - 6deg)); }
+  50% { transform: translateY(-6%) rotate(calc(var(--tilt, 0deg) + 6deg)); }
+}
+@keyframes crab-scuttle {
+  from { translate: 0 0; }
+  to { translate: var(--scuttle, 60px) 0; }
+}
+@keyframes crab-arrive {
+  0% { scale: 0; rotate: -40deg; }
+  70% { scale: 1.2; rotate: 8deg; }
+  100% { scale: 1; rotate: 0deg; }
+}
+@keyframes rc-wave-l {
+  0%, 100% { transform: rotate(18deg); }
+  50% { transform: rotate(-34deg); }
+}
+@keyframes rc-wave-r {
+  0%, 100% { transform: rotate(-18deg); }
+  50% { transform: rotate(34deg); }
+}
+@keyframes rc-snap {
+  0%, 40%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-28deg); }
+}
+@keyframes rc-step {
+  0%, 100% { transform: rotate(-14deg); }
+  50% { transform: rotate(14deg); }
+}
+@keyframes rc-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+@keyframes crab-lights {
+  0% { background: rgb(239 68 68 / 0.09); }
+  25% { background: rgb(234 179 8 / 0.09); }
+  50% { background: rgb(34 197 94 / 0.09); }
+  75% { background: rgb(59 130 246 / 0.09); }
+}
+@keyframes crab-shimmy {
+  from { transform: translateX(-2px) rotate(-0.2deg); }
+  to { transform: translateX(2px) rotate(0.2deg); }
+}
+
+/* The parts of each rave crab, pivoting where they join the body. */
+.rc-legs, .rc-arm, .rc-claw, .rc-eyes { transform-box: view-box; }
+.rc-legs-l { transform-origin: 19px 28px; animation: rc-step var(--beat, 0.48s) ease-in-out infinite var(--offset, 0s); }
+.rc-legs-r { transform-origin: 45px 28px; animation: rc-step var(--beat, 0.48s) ease-in-out infinite calc(var(--offset, 0s) - var(--beat, 0.48s) / 2); }
+.rc-arm-l { transform-origin: 15px 22px; animation: rc-wave-l calc(var(--beat, 0.48s) * 2) ease-in-out infinite var(--offset, 0s); }
+.rc-arm-r { transform-origin: 49px 22px; animation: rc-wave-r calc(var(--beat, 0.48s) * 2) ease-in-out infinite var(--offset, 0s); }
+.rc-claw-l { transform-origin: 6px 11px; animation: rc-snap var(--beat, 0.48s) ease-out infinite var(--offset, 0s); }
+.rc-claw-r { transform-origin: 58px 11px; animation: rc-snap var(--beat, 0.48s) ease-out infinite calc(var(--offset, 0s) - var(--beat, 0.48s) / 2); }
+.rc-eyes { transform-origin: 32px 21px; animation: rc-blink 3.1s linear infinite var(--offset, 0s); }
+
+.crab-dancing svg { overflow: visible; }
+.crab-dancing { animation: crab-bounce 0.48s ease-in-out infinite; transform-origin: 50% 100%; }
+#crab-rave {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+}
+#crab-rave .crab {
+  position: absolute;
+  animation:
+    crab-arrive 0.5s ease-out backwards,
+    crab-scuttle var(--scuttle-time, 2.88s) ease-in-out infinite alternate var(--offset, 0s);
+}
+#crab-rave .crab-bob {
+  transform-origin: 50% 100%;
+  animation: crab-bounce var(--beat, 0.48s) ease-in-out infinite var(--offset, 0s);
+}
+#crab-rave svg { display: block; width: 100%; overflow: visible; }
+/* Before 1:00 it's chill: a slow sway, arms and legs at half speed, no lights. */
+#crab-rave [data-dance="chill"] .crab-bob,
+.crab-dancing[data-dance="chill"] { animation: crab-sway calc(var(--beat, 0.48s) * 4) ease-in-out infinite var(--offset, 0s); }
+#crab-rave .crab[data-dance="chill"] { animation: crab-arrive 0.8s ease-out backwards, crab-scuttle calc(var(--scuttle-time, 2.88s) * 2) ease-in-out infinite alternate var(--offset, 0s); }
+[data-dance="chill"] .rc-legs,
+[data-dance="chill"] .rc-arm,
+[data-dance="chill"] .rc-claw { animation-duration: calc(var(--beat, 0.48s) * 4); }
+/* 1:13 to 1:15, the held breath before the drop: everything slows to a heavy, wide bounce. */
+#crab-rave [data-dance="hold"] .crab-bob,
+.crab-dancing[data-dance="hold"] { animation-duration: calc(var(--beat, 0.48s) * 3); }
+#crab-rave .crab[data-dance="hold"] { animation-duration: 0.5s, calc(var(--scuttle-time, 2.88s) * 3); }
+[data-dance="hold"] .rc-legs,
+[data-dance="hold"] .rc-arm,
+[data-dance="hold"] .rc-claw { animation-duration: calc(var(--beat, 0.48s) * 3); }
+
+/* New crabs walk in sideways from the screen edges, all the way up to the drop. */
+@keyframes crab-walk-in {
+  from { transform: translateX(var(--enter, -200px)); }
+  to { transform: translateX(0); }
+}
+#crab-rave .crab.walk-in[data-dance] {
+  animation:
+    crab-walk-in var(--enter-time, 3s) cubic-bezier(0.3, 0.5, 0.35, 1) backwards,
+    crab-scuttle calc(var(--scuttle-time, 2.88s) * 2) ease-in-out infinite alternate var(--enter-time, 3s);
+}
+
+/* The dances, part by part (PARTS in crab-rave.ts). --tempo slows them in the held breath. */
+[data-dance="hold"] { --tempo: 3; }
+@keyframes rc-clap-l {
+  0%, 100% { transform: rotate(38deg); }
+  50% { transform: rotate(66deg); }
+}
+@keyframes rc-clap-r {
+  0%, 100% { transform: rotate(-38deg); }
+  50% { transform: rotate(-66deg); }
+}
+@keyframes rc-pump-l {
+  0%, 100% { transform: rotate(-55deg); }
+  45%, 60% { transform: rotate(48deg); }
+}
+@keyframes rc-pump-r {
+  0%, 100% { transform: rotate(55deg); }
+  45%, 60% { transform: rotate(-48deg); }
+}
+@keyframes rc-side-arms {
+  0%, 100% { transform: rotate(-22deg); }
+  50% { transform: rotate(22deg); }
+}
+@keyframes rc-stomp {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(-20deg) translateY(-3px); }
+}
+@keyframes crab-side {
+  0%, 100% { transform: translateX(-16%) rotate(-10deg) scale(1.06, 0.92); }
+  25%, 75% { transform: translateX(0) translateY(-12%) rotate(0deg) scale(0.96, 1.06); }
+  50% { transform: translateX(16%) rotate(10deg) scale(1.06, 0.92); }
+}
+@keyframes crab-stomp {
+  0%, 100% { transform: translateY(0) scale(1.1, 0.88) rotate(var(--tilt, 0deg)); }
+  50% { transform: translateY(-8%) scale(0.97, 1.04) rotate(var(--tilt, 0deg)); }
+}
+@keyframes crab-walk {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-5%) rotate(3deg); }
+}
+/* Walking: a quick little gait, legs going, claws swinging. */
+#crab-rave [data-dance="walk"] .crab-bob { animation: crab-walk calc(var(--beat, 0.48s) / 2) ease-in-out infinite var(--offset, 0s); }
+[data-dance="walk"] .rc-legs { animation-duration: calc(var(--beat, 0.48s) / 2); }
+[data-dance="walk"] .rc-arm { animation: rc-side-arms calc(var(--beat, 0.48s) * 2) ease-in-out infinite var(--offset, 0s); }
+/* Clapping above their heads: at 0:28, at 1:07, and slowly in the held breath. */
+[data-dance="clap"] .rc-arm-l,
+[data-dance="hold"] .rc-arm-l { animation: rc-clap-l calc(var(--beat, 0.48s) * var(--tempo, 1)) ease-in-out infinite var(--offset, 0s); }
+[data-dance="clap"] .rc-arm-r,
+[data-dance="hold"] .rc-arm-r { animation: rc-clap-r calc(var(--beat, 0.48s) * var(--tempo, 1)) ease-in-out infinite var(--offset, 0s); }
+/* Stomping the ground quickly, from 0:37. */
+#crab-rave [data-dance="stomp"] .crab-bob { animation: crab-stomp calc(var(--beat, 0.48s) / 2) ease-in-out infinite var(--offset, 0s); }
+[data-dance="stomp"] .rc-legs-l { animation: rc-stomp calc(var(--beat, 0.48s) / 2) ease-in-out infinite var(--offset, 0s); }
+[data-dance="stomp"] .rc-legs-r { animation: rc-stomp calc(var(--beat, 0.48s) / 2) ease-in-out infinite calc(var(--offset, 0s) - var(--beat, 0.48s) / 4); }
+/* At the drop each crab does its own move. */
+.move-clap[data-dance="drop"] .rc-arm-l { animation: rc-clap-l var(--beat, 0.48s) ease-in-out infinite var(--offset, 0s); }
+.move-clap[data-dance="drop"] .rc-arm-r { animation: rc-clap-r var(--beat, 0.48s) ease-in-out infinite var(--offset, 0s); }
+.move-pump[data-dance="drop"] .rc-arm-l { animation: rc-pump-l calc(var(--beat, 0.48s) * 2) cubic-bezier(0.5, 0, 0.3, 1.4) infinite var(--offset, 0s); }
+.move-pump[data-dance="drop"] .rc-arm-r { animation: rc-pump-r calc(var(--beat, 0.48s) * 2) cubic-bezier(0.5, 0, 0.3, 1.4) infinite var(--offset, 0s); }
+.move-side[data-dance="drop"] .rc-arm { animation: rc-side-arms calc(var(--beat, 0.48s) * 2) ease-in-out infinite var(--offset, 0s); }
+#crab-rave .move-side[data-dance="drop"] .crab-bob { animation: crab-side calc(var(--beat, 0.48s) * 2) ease-in-out infinite var(--offset, 0s); }
+
+/* At the drop: lights, the page shimmies, and the bounce gets bigger. */
+[data-crab-phase="drop"] #crab-rave { animation: crab-lights 1.92s steps(1) infinite; }
+/* At the drop the whole page raves too: cards tilt and bounce, headings wobble, pills jump,
+   the nav shakes and the colours cycle. Everything moves on the beat, odd and even out of step. */
+@keyframes rave-card {
+  from { transform: rotate(-2.5deg) translateY(0) scale(1); }
+  to { transform: rotate(2.5deg) translateY(-10px) scale(1.03); }
+}
+@keyframes rave-wobble {
+  0%, 100% { transform: skewX(-8deg) scale(1); }
+  50% { transform: skewX(8deg) scale(1.08); }
+}
+@keyframes rave-jump {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-12px) rotate(-10deg); }
+}
+@keyframes rave-shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-4px, 2px) rotate(-0.6deg); }
+  75% { transform: translate(4px, -2px) rotate(0.6deg); }
+}
+@keyframes rave-colours {
+  from { filter: hue-rotate(0deg) saturate(1.4); }
+  to { filter: hue-rotate(360deg) saturate(1.4); }
+}
+[data-crab-phase="drop"] main { animation: crab-shimmy 0.24s ease-in-out infinite alternate, rave-colours 3.84s linear infinite; }
+[data-crab-phase="drop"] nav { animation: rave-shake 0.48s ease-in-out infinite; }
+[data-crab-phase="drop"] #projects li { animation: rave-card 0.48s ease-in-out infinite alternate; }
+[data-crab-phase="drop"] #projects li:nth-child(even) { animation-delay: -0.24s; }
+[data-crab-phase="drop"] main h1,
+[data-crab-phase="drop"] main h2,
+[data-crab-phase="drop"] main h3 { display: inline-block; animation: rave-wobble 0.96s ease-in-out infinite; }
+[data-crab-phase="drop"] main .tip { animation: rave-jump 0.48s ease-out infinite; }
+[data-crab-phase="drop"] main .tip:nth-child(even) { animation-delay: -0.24s; }
+[data-crab-phase="drop"] main li:not(#projects li) { animation: rave-jump 0.96s ease-out infinite; }
+[data-crab-phase="drop"] main li:not(#projects li):nth-child(even) { animation-delay: -0.48s; }
+
+/* Show lasers and haze, only at the drop. */
+@keyframes laser-sweep-left {
+  from { transform: rotate(calc(var(--spread) * 0.3)); }
+  to { transform: rotate(calc(var(--spread) + 22deg)); }
+}
+@keyframes laser-sweep-right {
+  from { transform: rotate(calc(var(--spread) * -0.3)); }
+  to { transform: rotate(calc(var(--spread) * -1 - 22deg)); }
+}
+@keyframes laser-strobe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.crab-lasers {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+  background:
+    radial-gradient(ellipse at 0% 100%, rgb(34 211 238 / 0.18), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgb(244 114 182 / 0.18), transparent 55%);
+  mix-blend-mode: screen;
+}
+[data-crab-phase="drop"] .crab-lasers { opacity: 1; animation: laser-strobe 0.24s steps(1) infinite; }
+.crab-laser {
+  position: absolute;
+  bottom: -2vh;
+  width: 3px;
+  height: 160vmax;
+  background: linear-gradient(to top, #fff, var(--laser) 8%, transparent 85%);
+  box-shadow: 0 0 6px 1px var(--laser), 0 0 18px 4px var(--laser);
+  border-radius: 2px;
+  transform-origin: 50% 100%;
+}
+.crab-laser-left { left: 2vw; animation: laser-sweep-left 1.92s ease-in-out infinite alternate; }
+.crab-laser-right { right: 2vw; animation: laser-sweep-right 1.92s ease-in-out infinite alternate; }
+
+/* The stage, rising at the drop. */
+@keyframes crab-pan {
+  0%, 100% { transform: rotate(-7deg) translateX(0); }
+  50% { transform: rotate(5deg) translateX(-6px); }
+}
+@keyframes crab-rec-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.15; }
+}
+@keyframes crab-spot {
+  from { opacity: 0.55; }
+  to { opacity: 0.85; }
+}
+.crab-stage {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(760px, 96vw);
+  transform: translate(-50%, 110%);
+  transition: transform 0.9s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+/* The stage comes up at 1:13; the lead Ferris walks on from the side and dances at the drop. */
+[data-crab-phase="hold"] .crab-stage,
+[data-crab-phase="drop"] .crab-stage { transform: translate(-50%, 0); }
+@keyframes lead-walk-on {
+  from { translate: 70vw 0; }
+  to { translate: 0 0; }
+}
+.crab-lead { translate: 70vw 0; }
+[data-crab-phase="hold"] .crab-lead { animation: lead-walk-on 1.8s cubic-bezier(0.3, 0.5, 0.35, 1) 0.1s both; }
+[data-crab-phase="drop"] .crab-lead { translate: 0 0; }
+.crab-spotlight {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  width: 340px;
+  height: 70vh;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 100%, rgb(255 251 220 / 0.55), transparent 70%);
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  mix-blend-mode: screen;
+  animation: crab-spot 0.48s ease-in-out infinite alternate;
+}
+.crab-dancers {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2%;
+  padding: 0 16%;
+}
+.crab-dancers .crab-bob { transform-origin: 50% 100%; animation: crab-bounce var(--beat, 0.48s) ease-in-out infinite; }
+.crab-dancers svg, .crab-cameraman svg { display: block; width: 100%; overflow: visible; }
+.crab-backup { width: 13%; }
+.crab-lead { width: 30%; margin-bottom: 6px; }
+.crab-floor {
+  height: 40px;
+  background: linear-gradient(#2b2118, #120d09);
+  border-top: 4px solid #f74c00;
+  clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%);
+  box-shadow: 0 -6px 24px rgb(247 76 0 / 0.5);
+  background-image:
+    radial-gradient(circle, #facc15 0 3px, transparent 4px),
+    linear-gradient(#2b2118, #120d09);
+  background-size: 40px 14px, 100% 100%;
+  background-position: 0 4px, 0 0;
+  background-repeat: repeat-x, no-repeat;
+}
+.crab-cameraman {
+  position: absolute;
+  left: 1%;
+  bottom: 30px;
+  width: 12%;
+  animation: crab-pan 1.92s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+.crab-camera-body .crab-bob { animation: crab-sway 1.92s ease-in-out infinite; }
+.crab-camera {
+  position: absolute;
+  left: 45%;
+  top: -22%;
+  width: 95%;
+  rotate: 4deg;
+}
+.crab-rec { animation: crab-rec-blink 0.96s steps(1) infinite; }
+
+/* Raver gear: plain Ferrises until the drop, then shades, glow sticks and kandi, and a
+   bucket hat on some. The lead always gets the hat. */
+/* They walk in with it: glow sticks (unlit) and kandi on, the hat in one claw and the shades in
+   the other. At the drops they put it all on and light up; when it goes chill, back in claws. */
+.rc-gear, .rc-carried { transition: opacity 0.2s; }
+.rc-gear { opacity: 0; }
+.rc-kandi { opacity: 1; }
+.rc-glow { opacity: 0.55; }
+.rc-carried { opacity: 0; }
+.rc-shades-carried { opacity: 1; }
+.has-hat .rc-hat-carried { opacity: 1; }
+[data-dance="drop"] .rc-carried { opacity: 0; }
+[data-dance="drop"] .rc-shades { opacity: 1; }
+[data-dance="drop"] .rc-glow { opacity: 1; filter: drop-shadow(0 0 2px var(--glow, #a3e635)); }
+.has-hat[data-dance="drop"] .rc-hat,
+.crab-lead[data-dance="drop"] .rc-hat { opacity: 1; }
+
+/* Paused video, frozen crabs. */
+.crab-paused #crab-rave, .crab-paused #crab-rave *, .crab-paused .crab-dancing,
+.crab-paused .crab-dancing *, .crab-paused main, .crab-paused main *, .crab-paused nav { animation-play-state: paused !important; }
+.crab-player {
+  position: fixed;
+  right: 1rem;
+  bottom: 2.9rem;
+  z-index: 40;
+  width: min(280px, calc(100vw - 2rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.crab-player > div, .crab-player iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+.crab-stop {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #f74c00;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+/* On a phone, a small player so it doesn't cover the rave. */
+/* On a phone: a small see-through thumbnail up top, clear of the stage; tap it to see it. */
+@media (max-width: 640px) {
+  .crab-player {
+    width: 132px;
+    top: 4.25rem;
+    right: 0.5rem;
+    bottom: auto;
+    opacity: 0.55;
+    transition: opacity 0.2s;
+  }
+  .crab-player:hover, .crab-player:focus-within { opacity: 1; }
+  .crab-stop { top: calc(4.5rem + 75px); right: 0.5rem; bottom: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crab-dancing, #crab-rave, #crab-rave .crab, #crab-rave .crab-bob,
+  .rc-legs, .rc-arm, .rc-claw, .rc-eyes, .crab-raving main, .crab-raving main *,
+  .crab-raving nav { animation: none !important; }
+  .crab-lasers { display: none; }
+  .crab-stage { transition: none; }
+}
+/* The rave's bouncing and tilting pokes past the window's edge; no sideways scrollbar for it. */
+html.crab-raving, html.crab-raving body { overflow-x: hidden; }
+
+/* Crabs you can pick up: grab one and it wiggles in your hand; click one and it hops. */
+@keyframes crab-held {
+  from { transform: rotate(-14deg) scale(1.08); }
+  to { transform: rotate(14deg) scale(1.08); }
+}
+@keyframes crab-hop {
+  0%, 100% { translate: 0 0; }
+  40% { translate: 0 -45%; }
+}
+#crab-rave .crab { pointer-events: auto; cursor: grab; touch-action: none; user-select: none; }
+#crab-rave .crab-stage .crab-backup, #crab-rave .crab-stage .crab-lead, #crab-rave .crab-cameraman { pointer-events: none; }
+#crab-rave .crab.held { cursor: grabbing; z-index: 5; animation: none; }
+#crab-rave .crab.held .crab-bob { animation: crab-held 0.12s ease-in-out infinite alternate; }
+#crab-rave .crab.held .rc-legs { animation-duration: 0.12s; }
+#crab-rave .crab.hop { animation: crab-hop 0.45s ease-out; }
+/* Coming to a stop, after walking in or being dropped: a little settling wobble, not a dead stop. */
+@keyframes crab-settle {
+  0% { rotate: 0deg; }
+  30% { rotate: -9deg; }
+  60% { rotate: 5deg; }
+  85% { rotate: -2deg; }
+  100% { rotate: 0deg; }
+}
+#crab-rave .crab.walk-in svg {
+  animation:
+    crab-waddle 0.14s ease-in-out var(--waddles, 8) alternate,
+    crab-settle 0.7s ease-out var(--enter-time, 1.2s) backwards;
+}
+#crab-rave .crab.settled svg { animation: crab-settle 0.7s ease-out; }
+/* Crabs come and go by waddling: quick and sideways, wobbling side to side as they go. */
+@keyframes crab-waddle {
+  from { rotate: -11deg; }
+  to { rotate: 11deg; }
+}
+@keyframes crab-walk-out {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--exit, 600px)); }
+}
+#crab-rave .crab.leaving svg { animation: crab-waddle 0.14s ease-in-out infinite alternate; }
+#crab-rave .crab.flying { animation: none; }
+#crab-rave .crab.flying .crab-bob { animation: crab-held 0.2s ease-in-out infinite alternate; }
+/* The stage draws over the crowd; the backup dancers join at the drop, after the lead walks on. */
+.crab-stage { z-index: 2; }
+/* The backups walk on from both sides after the lead, and stay off before the slow-down. */
+@keyframes backup-walk-on-l { from { translate: -70vw 0; } to { translate: 0 0; } }
+@keyframes backup-walk-on-r { from { translate: 70vw 0; } to { translate: 0 0; } }
+/* Stage crabs stand in their line, not scattered like the crowd. */
+#crab-rave .crab-stage .crab { position: relative; animation: none; }
+[data-crab-phase="hold"] #crab-rave .crab-stage .crab-lead { animation: lead-walk-on 1.8s cubic-bezier(0.3, 0.5, 0.35, 1) 0.1s both; }
+#crab-rave .crab-stage .crab-backup { translate: 70vw 0; }
+#crab-rave .crab-stage .crab-backup:nth-child(-n + 2) { translate: -70vw 0; }
+[data-crab-phase="hold"] #crab-rave .crab-stage .crab-backup { animation: backup-walk-on-r 1.1s cubic-bezier(0.3, 0.5, 0.35, 1) 0.75s both; }
+[data-crab-phase="hold"] #crab-rave .crab-stage .crab-backup:nth-child(-n + 2) { animation-name: backup-walk-on-l; }
+[data-crab-phase="hold"] #crab-rave .crab-stage .crab-backup:nth-child(1),
+[data-crab-phase="hold"] #crab-rave .crab-stage .crab-backup:nth-child(5) { animation-delay: 0.9s; }
+[data-crab-phase="drop"] #crab-rave .crab-stage .crab-backup { translate: 0 0; }
+[data-crab-phase="hold"] #crab-rave .crab-stage .crab-lead { animation-duration: 1s; animation-delay: 0s; }
+/* A crab you drop or toss stays where it lands and dances on that spot. */
+#crab-rave .crab.settled { animation: none; }
+/* The spotlight reaches up above the stage: off until a drop, then on with the lasers. */
+.crab-spotlight { visibility: hidden; }
+[data-crab-phase="drop"] .crab-spotlight { visibility: visible; }
+#crab-rave .crab.leaving[data-dance] { animation: crab-walk-out 0.9s ease-in forwards; pointer-events: none; }

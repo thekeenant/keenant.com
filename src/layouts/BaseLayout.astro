@@ -5,9 +5,11 @@ interface Props {
   canonical?: string;
   image?: string;
   type?: string;
+  /** Skip the Markdown prose wrapper, for pages that style themselves. */
+  bare?: boolean;
 }
 
-const { title, description, canonical, image, type } = Astro.props;
+const { title, description, canonical, image, type, bare } = Astro.props;
 // Absolute site URL for og:image (link previews need a full URL).
 const site = Astro.site ?? Astro.url;
 
@@ -19,6 +21,8 @@ const resolvedTitle =
 const currentYear = new Date().getFullYear();
 
 // import global stylesheet (moved from inline <style is:global>)
+import "@fontsource/comic-neue/400.css";
+import "@fontsource/comic-neue/700.css";
 import "../styles/global.css";
 ---
 
@@ -77,7 +81,7 @@ import "../styles/global.css";
 
     <nav class="border-b border-gray-200 dark:border-gray-800">
       <div
-        class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center"
+        class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center gap-4"
       >
         <a
           href="/"
@@ -86,8 +90,8 @@ import "../styles/global.css";
           keenant.com
         </a>
         <div class="flex items-center gap-4">
-          <a href="/about" class="hover:text-gray-600 dark:hover:text-gray-400">
-            About Me
+          <a href="/articles" class="hover:text-gray-600 dark:hover:text-gray-400">
+            Writing
           </a>
           <button
             id="search-toggle"
@@ -184,10 +188,14 @@ import "../styles/global.css";
     </div>
 
     <main id="content" class="max-w-4xl mx-auto px-4 py-8">
-      <!-- Default prose wrapper so Markdown pages (about, etc.) are styled like articles -->
-      <div class="prose prose-lg dark:prose-invert max-w-none">
+      <!-- Default prose wrapper so Markdown pages (404, etc.) are styled like articles -->
+      {bare ? (
         <slot />
-      </div>
+      ) : (
+        <div class="prose prose-lg dark:prose-invert max-w-none">
+          <slot />
+        </div>
+      )}
     </main>
 
     <footer
@@ -196,13 +204,13 @@ import "../styles/global.css";
       <div
         class="max-w-4xl mx-auto px-4 py-6 flex flex-col md:flex-row items-center justify-between text-sm text-gray-600 dark:text-gray-400"
       >
-        <div>© {currentYear} Keenan Thompson. All rights reserved.</div>
+        <div>© <span data-copyright-year class="tabular-nums">{currentYear}</span> Keenan Thompson. All rights reserved.</div>
         <div class="flex gap-4 mt-3 md:mt-0">
           <a href="/" class="hover:text-gray-900 dark:hover:text-gray-100"
             >Home</a
           >
-          <a href="/about" class="hover:text-gray-900 dark:hover:text-gray-100"
-            >About Me</a
+          <a href="/articles" class="hover:text-gray-900 dark:hover:text-gray-100"
+            >Writing</a
           >
         </div>
       </div>

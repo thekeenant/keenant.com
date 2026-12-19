@@ -8,12 +8,15 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "lint:css": "stylelint \"src/**/*.css\" || true"
+    "lint:css": "stylelint \"src/**/*.css\" || true",
+    "test:screens": "docker run --rm --init --ipc=host --user \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.66.1-noble npx playwright test",
+    "test:screens:update": "docker run --rm --init --ipc=host --user \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.66.1-noble npx playwright test --update-snapshots"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.6",
     "@astrojs/mdx": "^4.3.13",
     "@astrojs/tailwind": "^6.0.2",
+    "@fontsource/comic-neue": "^5.3.1",
     "astro": "^5.17.2",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
@@ -22,6 +25,8 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
     "prettier": "^3.8.1",
     "prettier-plugin-astro": "^0.14.1",
     "stylelint": "^17.3.0",

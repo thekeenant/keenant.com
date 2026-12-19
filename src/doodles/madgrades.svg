@@ -6,8 +6,8 @@
   <path d="M44 82 L 44 44 L 56 45 L 56 82"/>
   <path d="M64 82 L 65 52 L 76 52 L 76 82"/>
   <path d="M84 82 L 84 66 L 95 67 L 96 82"/>
-  <text x="30" y="93" text-anchor="middle" font-size="9" font-family="ui-rounded, 'Comic Sans MS', cursive" fill="currentColor" stroke="none">A</text>
-  <text x="50" y="93" text-anchor="middle" font-size="9" font-family="ui-rounded, 'Comic Sans MS', cursive" fill="currentColor" stroke="none">AB</text>
-  <text x="70" y="93" text-anchor="middle" font-size="9" font-family="ui-rounded, 'Comic Sans MS', cursive" fill="currentColor" stroke="none">B</text>
-  <text x="90" y="93" text-anchor="middle" font-size="9" font-family="ui-rounded, 'Comic Sans MS', cursive" fill="currentColor" stroke="none">BC</text>
+  <text x="30" y="93" text-anchor="middle" font-size="9" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none">A</text>
+  <text x="50" y="93" text-anchor="middle" font-size="9" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none">AB</text>
+  <text x="70" y="93" text-anchor="middle" font-size="9" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none">B</text>
+  <text x="90" y="93" text-anchor="middle" font-size="9" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none">BC</text>
 </svg>

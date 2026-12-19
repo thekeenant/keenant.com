@@ -1,0 +1,191 @@
+---
+// AI on both shoulders: the same tool, offering two very different futures.
+// The two hover by the ears and bob, like in the classic cartoon. Lines are nudged a little and traced twice so it reads as hand-drawn.
+const F = "'Comic Sans MS', 'Comic Neue', sans-serif";
+const AMBER = "#f59e0b", RED = "#ef4444";
+
+let seed = 11;
+const rnd = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647 - 0.5;
+};
+type Pt = [number, number];
+// A pen stroke through the points: each point nudged a little, long stretches
+// given a slightly off-course midpoint, then joined with smooth curves
+// (Catmull-Rom) so it reads as one hand-drawn line, not straight segments.
+const wobble = (pts: Pt[], j: number) => {
+  const q: Pt[] = [];
+  pts.forEach(([x, y], i) => {
+    if (i) {
+      const [px, py] = pts[i - 1];
+      const len = Math.hypot(x - px, y - py);
+      if (len > 22) q.push([(px + x) / 2 + rnd() * j * 1.6, (py + y) / 2 + rnd() * j * 1.6]);
+    }
+    q.push([x + rnd() * j, y + rnd() * j]);
+  });
+  const f = (n: number) => n.toFixed(1);
+  let d = `M${f(q[0][0])} ${f(q[0][1])}`;
+  for (let i = 0; i < q.length - 1; i++) {
+    const p0 = q[Math.max(0, i - 1)], p1 = q[i], p2 = q[i + 1], p3 = q[Math.min(q.length - 1, i + 2)];
+    const c1: Pt = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2: Pt = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C ${f(c1[0])} ${f(c1[1])}, ${f(c2[0])} ${f(c2[1])}, ${f(p2[0])} ${f(p2[1])}`;
+  }
+  return d;
+};
+// An ellipse that doesn't quite close, like a quick pen circle.
+const loop = (cx: number, cy: number, rx: number, ry: number, n = 16, over = 0.3): Pt[] =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const a = -2 + (i / n) * (2 * Math.PI + over);
+    return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry];
+  });
+// A rounded box, traced around once with a little overlap.
+const box = (x: number, y: number, w: number, h: number, r: number): Pt[] => {
+  const pts: Pt[] = [];
+  const corner = (cx: number, cy: number, a0: number) => {
+    for (let k = 0; k <= 3; k++) {
+      const a = a0 + (k / 3) * (Math.PI / 2);
+      pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+  };
+  corner(x + w - r, y + r, -Math.PI / 2);
+  corner(x + w - r, y + h - r, 0);
+  corner(x + r, y + h - r, Math.PI / 2);
+  corner(x + r, y + r, Math.PI);
+  pts.push([x + w - r + 3, y]); // across the top, a little past the start
+  return pts;
+};
+const L = (...pts: Pt[]) => pts;
+
+type Shape = { pts: Pt[]; c?: string; w?: number; fill?: string; solid?: boolean; who?: "angel" | "devil" };
+// One little robot, sitting on a shoulder with its legs over the front.
+const bot = (cx: number, seat: number, c: string, fill?: string, robe = false): Shape[] => [
+  { pts: L([cx - 7, seat - 2], [cx - 8, seat + 10], [cx - 12, seat + 11]), c, w: 2 },
+  { pts: L([cx + 7, seat - 2], [cx + 8, seat + 10], [cx + 12, seat + 11]), c, w: 2 },
+  robe
+    ? { pts: L([cx - 9, seat - 28], [cx + 9, seat - 28], [cx + 14, seat - 8], [cx + 17, seat + 1], [cx, seat + 3], [cx - 17, seat + 1], [cx - 14, seat - 8], [cx - 9, seat - 28]), c, w: 2.2, solid: true }
+    : { pts: box(cx - 15, seat - 28, 30, 28, 7), c, w: 2.2, fill, solid: true },
+  { pts: box(cx - 13, seat - 54, 26, 24, 7), c, w: 2.2, fill, solid: true },
+];
+const GREEN = "#16a34a";
+const shapes: Shape[] = [
+  // the person, head and shoulders, glancing over at the angel and unsure
+  { pts: loop(200, 90, 28, 31), w: 2.4 },
+  // hair: one closed shape filled with the background, so the head's outline
+  // doesn't show through it
+  { pts: L([173, 84], [176, 68], [188, 59], [204, 57], [219, 62], [227, 78], [221, 72], [212, 63], [205, 71], [198, 63], [192, 71], [184, 64], [177, 74], [173, 84]), w: 2.2, solid: true },
+  { pts: L([172, 88], [167, 92], [171, 99]), w: 1.8 },
+  { pts: L([228, 88], [233, 92], [229, 99]), w: 1.8 },
+  { pts: L([193, 120], [192, 131]), w: 2.2 },
+  { pts: L([207, 120], [208, 131]), w: 2.2 },
+  { pts: L([192, 131], [170, 134], [140, 140], [118, 150], [106, 168], [102, 200], [101, 230]), w: 2.4 },
+  { pts: L([208, 131], [230, 134], [260, 140], [282, 150], [294, 168], [298, 200], [299, 230]), w: 2.4 },
+  { pts: L([192, 132], [200, 144], [208, 132]), w: 2 },
+
+];
+// The face (brows and mouth; the eyes are dots below), which glances from
+// one to the other.
+const face: Shape[] = [
+  { pts: L([187, 81], [196, 79]), w: 1.8 },
+  { pts: L([205, 79], [214, 82]), w: 1.8 },
+  { pts: L([192, 107], [196, 104], [200, 107], [204, 104], [208, 106]), w: 1.8 },
+];
+const angel: Shape[] = [
+  // the angel, in a robe, holding up a little medical cross
+  { pts: L([110, 126], [100, 118], [90, 116], [86, 122], [93, 126], [87, 132], [94, 136], [90, 141], [98, 143], [110, 140]), w: 1.8 },
+  { pts: L([138, 126], [148, 118], [158, 116], [162, 122], [155, 126], [161, 132], [154, 136], [158, 141], [150, 143], [138, 140]), w: 1.8 },
+  ...bot(124, 148, "currentColor", undefined, true),
+  { pts: loop(124, 86, 12, 3.5, 14, 0.2), c: AMBER, w: 2.4 },
+  { pts: L([120, 111], [124, 114], [129, 111]), w: 1.6 },
+  { pts: L([110, 126], [98, 108]), w: 2 },
+  // other arm, waving
+  { pts: L([137, 126], [144, 118], [147, 109]), w: 2 },
+  { pts: L([94, 92], [94, 106]), c: GREEN, w: 3 },
+  { pts: L([87, 99], [101, 99]), c: GREEN, w: 3 },
+
+];
+const devil: Shape[] = [
+  // the devil, with a smirk and a pitchfork
+  { pts: L([262, 142], [250, 146], [245, 136], [250, 127]), c: RED, w: 1.8 },
+  { pts: L([245, 130], [250, 121], [255, 130], [245, 130]), c: RED, w: 1.6, fill: RED },
+  ...bot(276, 148, RED, RED),
+  { pts: L([266, 96], [261, 83], [272, 95]), c: RED, w: 2 },
+  { pts: L([286, 96], [291, 83], [280, 95]), c: RED, w: 2 },
+  { pts: L([267, 101], [273, 104]), c: RED, w: 1.6 },
+  { pts: L([285, 101], [279, 104]), c: RED, w: 1.6 },
+  { pts: L([270, 112], [276, 114], [283, 109]), c: RED, w: 1.6 },
+  { pts: L([290, 128], [303, 123]), c: RED, w: 2 },
+  // other arm, raised with a little scheming wave, clear of the tail
+  { pts: L([262, 124], [256, 115], [254, 106]), c: RED, w: 2 },
+  { pts: L([305, 92], [304, 170]), c: RED, w: 2 },
+  { pts: L([297, 95], [313, 95]), c: RED, w: 2 },
+  { pts: L([297, 95], [297, 84]), c: RED, w: 1.8 },
+  { pts: L([305, 94], [305, 82]), c: RED, w: 1.8 },
+  { pts: L([313, 95], [313, 84]), c: RED, w: 1.8 },
+];
+const traced = (list: Shape[]) => list.map((s) => ({ ...s, a: wobble(s.pts, 1.1), b: wobble(s.pts, 0.9) }));
+// The person, then the two of them hovering by each ear, bobbing a little.
+const groups = [
+  { cls: "", strokes: traced(shapes), lift: false },
+  { cls: "doodle-glance", strokes: traced(face), lift: false },
+  { cls: "doodle-bob", strokes: traced(angel), lift: true },
+  { cls: "doodle-bob doodle-late", strokes: traced(devil), lift: true },
+];
+const dots: [number, number, string][][] = [
+  [[200, 155, "currentColor"], [200, 175, "currentColor"]],
+  [[190, 89, "currentColor"], [210, 89, "currentColor"]],
+  [[119, 104, "currentColor"], [129, 104, "currentColor"]],
+  [[271, 106, RED], [281, 106, RED]],
+];
+---
+
+<figure class="not-prose my-8 sm:my-1 sm:float-right sm:w-[45%] sm:ml-6 sm:mb-4">
+  <svg viewBox="12 0 386 224" class="w-full max-w-sm mx-auto sm:max-w-none text-gray-700 dark:text-gray-300" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A doodle of a person with a little robot angel on one shoulder, with a halo and wings, offering to help cure diseases, and a little robot devil on the other, with horns, a tail and a pitchfork, offering to help make a bioweapon.">
+    {groups.map((g, i) => (
+      <g transform={g.lift ? "translate(0 -30)" : undefined}>
+        <g class={g.cls}>
+          {g.strokes.map((s) => (
+            <g stroke={s.c ?? "currentColor"}>
+              {s.solid && <path d={s.a} class="fill-white dark:fill-black" stroke="none" />}
+              {s.fill && <path d={s.a} fill={s.fill} fill-opacity="0.15" stroke="none" />}
+              <path d={s.a} stroke-width={s.w ?? 2} />
+              <path d={s.b} stroke-width={(s.w ?? 2) * 0.4} opacity="0.6" />
+            </g>
+          ))}
+          {dots[i].map(([cx, cy, c]) => <circle cx={cx} cy={cy} r="2.6" fill={c} stroke="none" />)}
+        </g>
+      </g>
+    ))}
+    <text x="62" y="22" text-anchor="middle" font-size="14" font-family={F} fill="currentColor" stroke="none" transform="rotate(-5 62 30)"><tspan x="62">I'll help you</tspan><tspan x="62" dy="17">cure diseases</tspan></text>
+    <text x="344" y="22" text-anchor="middle" font-size="14" font-family={F} fill={RED} stroke="none" transform="rotate(5 344 30)"><tspan x="344">I'll help you</tspan><tspan x="344" dy="17">make a bioweapon</tspan></text>
+  </svg>
+</figure>
+
+<style>
+  .doodle-bob {
+    animation: doodle-bob-move 2.6s ease-in-out infinite alternate;
+  }
+  .doodle-late {
+    animation-delay: -1.3s;
+  }
+  @keyframes doodle-bob-move {
+    to {
+      transform: translateY(-4px);
+    }
+  }
+  /* Looks at the angel, then the devil, then back, pausing on each. */
+  .doodle-glance {
+    animation: doodle-glance-move 5s ease-in-out infinite;
+  }
+  @keyframes doodle-glance-move {
+    0%, 30% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+    90%, 100% { transform: translateX(-5px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .doodle-bob,
+    .doodle-glance {
+      animation: none;
+    }
+  }
+</style>

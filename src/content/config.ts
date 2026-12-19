@@ -10,6 +10,10 @@ const articles = defineCollection({
     unlisted: z.boolean().optional(),
     /** File name (without .svg) of a small doodle in src/doodles, shown on the home page. */
     doodle: z.string().optional(),
+    /** Written by me without AI: shows "handwritten" instead of "AI-assisted" (see the home page's note on AI). */
+    handwritten: z.boolean().optional(),
+    /** Optional reason shown after "I wrote this with the help of AI." on non-handwritten articles. */
+    aiNote: z.string().optional(),
     tags: z
       .array(
         z.string().refine((tag) => !tag.includes(" "), {

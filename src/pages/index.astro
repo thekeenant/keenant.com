@@ -1,94 +1,175 @@
 ---
-import { getCollection } from "astro:content";
-import type { CollectionEntry } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import TagButton from "../components/TagButton.astro";
-
+import { projects } from "../data/projects";
 import { doodleSvg as doodleFor } from "@lib/doodles";
+import OriginBadge from "../components/OriginBadge.astro";
+import { getCollection } from "astro:content";
 
-const allArticles = await getCollection("articles");
-const sortedArticles = allArticles
-  .filter(
-    (article: CollectionEntry<"articles">) =>
-      !article.data.draft && !article.data.unlisted,
-  )
-  .sort(
-    (a: CollectionEntry<"articles">, b: CollectionEntry<"articles">) =>
-      b.data.date.valueOf() - a.data.date.valueOf(),
-  );
+// The three newest published articles; the rest are on /articles.
+const recent = (await getCollection("articles"))
+  .filter((a) => !a.data.draft && !a.data.unlisted)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const fmtDate = (d: Date) =>
+  d.toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" });
+
+// The subway lines near home. Colors are the MTA's.
+const lines = [
+  { name: "E", color: "#0039a6", text: "#fff" },
+  { name: "7", color: "#b933ad", text: "#fff" },
+  { name: "G", color: "#6cbe45", text: "#fff" },
+];
+
+// Lines from places I used to live, most recent first: near the L, then Ktown.
+const retired = [
+  { name: "L", color: "#a7a9ac", text: "#fff", where: "from Williamsburg" },
+  ...["B", "D", "F", "M"].map((name) => ({ name, color: "#ff6319", text: "#fff", where: "from around K-Town" })),
+  ...["N", "Q", "R", "W"].map((name) => ({ name, color: "#fccc0a", text: "#1f2937", where: "from around K-Town" })),
+];
+
+
+const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
 ---
 
-<BaseLayout title="Home">
-  <!-- Keep the short site lead, then show articles listing (no "Articles" title) -->
-  <div class="text-center py-14 max-w-3xl mx-auto">
-    <h2 class="text-3xl font-semibold mb-3">Welcome to my personal website!</h2>
-    <p class="text-gray-600 dark:text-gray-400">
-      Articles on code, craft, and the products of my curiosity.
-    </p>
-  </div>
-
-  <div
-    id="articles-container"
-    class="not-prose space-y-8 max-w-4xl mx-auto px-4"
-  >
-    {
-      sortedArticles.length === 0 ? (
-        <div class="p-4 text-center text-gray-500 dark:text-gray-400">
-          No articles found
+<BaseLayout title="Home" description="Keenan Thompson: projects and writing." bare>
+  <div>
+    <section class="pt-8 pb-12 flex flex-col sm:flex-row sm:items-center gap-6">
+      <svg viewBox="0 0 140 150" class="w-32 sm:w-36 shrink-0 text-gray-800 dark:text-gray-200" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Doodle: a stick figure holding up a small LED arrival sign">
+        <circle cx="52" cy="30" r="14" />
+        <path d="M46 28 h 0.1 M 58 28 h 0.1" stroke-width="3" />
+        <path d="M46 36 C 50 40, 55 40, 58 36" stroke-width="1.8" />
+        <path d="M52 44 C 51 70, 52 85, 52 100" />
+        <path d="M52 100 L 38 136 M 52 100 L 66 136" />
+        <path d="M52 60 L 30 82" />
+        <path d="M52 58 C 70 54, 80 50, 88 46" />
+        <path d="M84 30 C 100 28, 118 29, 134 31 L 133 58 C 118 60, 100 59, 85 58 Z" fill="#111827" />
+        <circle cx="96" cy="44" r="6" fill="#b933ad" stroke="none" />
+        <text x="96" y="47.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" stroke="none" font-family="Helvetica, Arial, sans-serif">7</text>
+        <text x="118" y="48" text-anchor="middle" font-size="11" fill="#fbbf24" stroke="none" font-family="ui-monospace, monospace" font-weight="700">3m</text>
+      </svg>
+      <div class="max-w-2xl">
+        <h1 class="text-4xl sm:text-5xl font-bold tracking-tight mb-4">Hi, I'm Keenan.</h1>
+        <p class="text-lg text-gray-600 dark:text-gray-400">
+          I'm a senior software engineer at YouTube in New York City, where I build the systems that review channels for monetization. On the side I spend a lot of time thinking about trains, and I build small, useful things, mostly in Rust<button type="button" id="ferris" class="tip inline-block align-[-0.3em] ml-1.5 w-9 cursor-pointer" data-tip="Press me" aria-label="Ferris, the Rust crab. Press to start a crab rave" set:html={doodleFor("ferris")} />.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 mt-4 text-sm text-gray-600 dark:text-gray-400">
+          <span>My lines:</span>
+          {lines.map((l) => (
+            <span class="tip inline-flex items-center justify-center w-7 h-7 rounded-full font-bold text-sm" style={`background:${l.color};color:${l.text}`} data-tip={`${l.name} train, near home, by Long Island City`} tabindex="0" aria-label={`${l.name} train, near home, by Long Island City`}>{l.name}</span>
+          ))}
+          <span class="ml-2">Retired:</span>
+          {retired.map((l) => (
+            <span class="tip inline-flex cursor-help" data-tip={`${l.name} train, ${l.where}`} tabindex="0" role="img" aria-label={`${l.name} train, ${l.where}`}><span class="inline-flex items-center justify-center w-6 h-6 rounded-full font-bold text-xs opacity-50" style={`background:${l.color};color:${l.text}`} aria-hidden="true">{l.name}</span></span>
+          ))}
+          <span class="tip inline-flex cursor-help" tabindex="0" role="img" aria-label="Black 2013 Kia Rio, driven across the country from Minnesota to California" data-tip="Black 2013 Kia Rio, driven across the country from Minnesota to California"><svg viewBox="0 0 44 22" class="w-11 h-6 opacity-60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15 C 3 12, 4 11, 8 10.5 L 13 6.5 C 15 5, 26 5, 30 6.5 L 37 10 C 40 10.5, 41 12, 41 15 Z" fill="#111827"/><path d="M14.5 7.5 L 12 10.5 L 34 10.5 L 29 7.5 Z" fill="#9ca3af" stroke="none" opacity="0.7"/><path d="M22 7 V 10.5" stroke="#111827"/><circle cx="12" cy="15.5" r="3.3" fill="#111" /><circle cx="33" cy="15.5" r="3.3" fill="#111"/><circle cx="12" cy="15.5" r="1.2" fill="#9ca3af" stroke="none"/><circle cx="33" cy="15.5" r="1.2" fill="#9ca3af" stroke="none"/></svg></span>
+          <span class="tip inline-flex cursor-help" tabindex="0" role="img" aria-label="Red 2007 Kia Spectra, from high school and some college in Minnesota" data-tip="Red 2007 Kia Spectra, from high school and some college in Minnesota"><svg viewBox="0 0 44 22" class="w-11 h-6 opacity-60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15 C 2 12, 3 11, 7 10.5 L 12 6.5 C 14 5.2, 24 5.2, 27 6.5 L 31 10 L 39 10.5 C 41.5 11, 42 12.5, 42 15 Z" fill="#dc2626"/><path d="M13.5 7.5 L 11 10.5 L 30 10.5 L 26.5 7.5 Z" fill="#9ca3af" stroke="none" opacity="0.7"/><path d="M20.5 7 V 10.5" stroke="#dc2626"/><circle cx="11" cy="15.5" r="3.3" fill="#111"/><circle cx="34" cy="15.5" r="3.3" fill="#111"/><circle cx="11" cy="15.5" r="1.2" fill="#9ca3af" stroke="none"/><circle cx="34" cy="15.5" r="1.2" fill="#9ca3af" stroke="none"/></svg></span>
         </div>
-      ) : (
-        sortedArticles.map((article) => (
-          <article
-            class="article-post flow-root border-b border-gray-200 dark:border-gray-800 pb-8"
-            data-title={article.data.title.toLowerCase()}
-            data-description={article.data.description.toLowerCase()}
-            data-tags={
-              article.data.tags ? article.data.tags.join(",").toLowerCase() : ""
-            }
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-3 mt-6 text-sm font-medium">
+          <a href="mailto:keenan@keenant.com" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">keenan@keenant.com</a>
+          <a href="https://github.com/thekeenant" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">GitHub</a>
+          <a href="https://www.linkedin.com/in/thekeenant/" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">LinkedIn</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" aria-labelledby="projects-heading" class="scroll-mt-6">
+      <h2 id="projects-heading" class="text-2xl font-bold mb-5">Projects</h2>
+      <ul class="grid gap-5 sm:grid-cols-2">
+        {projects.map((p) => (
+          <li
+            class="relative flex flex-col border border-gray-200 dark:border-gray-800 p-6"
           >
-            {doodleFor(article.data.doodle) && (
-              <a
-                href={`/articles/${article.slug}`}
-                class="float-right ml-4 mb-2 w-24 sm:w-32 !text-gray-700 dark:!text-gray-300"
+            {doodleFor(p.doodle) && (
+              <div
+                class="text-gray-700 dark:text-gray-300 mb-5 w-28 shrink-0"
                 aria-hidden="true"
-                tabindex="-1"
-                set:html={doodleFor(article.data.doodle)}
+                set:html={doodleFor(p.doodle)}
               />
             )}
-            <a
-              href={`/articles/${article.slug}`}
-              class="group !text-gray-900 dark:!text-gray-100 no-underline hover:underline !hover:text-gray-700 dark:!hover:text-gray-300 transition-colors"
-            >
-              <h2 class="text-2xl font-bold mb-2">{article.data.title}</h2>
-            </a>
-            <p class="text-gray-600 dark:text-gray-400 mb-2">
-              {article.data.description}
-            </p>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500 dark:text-gray-500">
-              <time datetime={article.data.date.toISOString()}>
-                {new Date(article.data.date).toLocaleDateString("en-US", {
-                  timeZone: "UTC",
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </time>
-              <a href="/about" class="text-sm font-medium hover:underline">
-                Keenan Thompson
-              </a>
-              {article.data.tags && article.data.tags.length > 0 ? (
-                <>
-                  <div class="flex gap-2 flex-wrap">
-                    {article.data.tags.map((tag: string) => (
-                      <TagButton tag={tag} />
-                    ))}
-                  </div>
-                </>
-              ) : null}
+            <div class="flex flex-col flex-1">
+              <h3 class="text-2xl font-bold mb-2">
+                <a href={p.url} class="after:absolute after:inset-0 focus:outline-none focus-visible:underline">{p.name}</a>
+              </h3>
+              <p class="text-gray-600 dark:text-gray-400 mb-4">{p.summary}</p>
+              <div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                <a href={p.url} class="relative z-10 font-medium text-gray-900 dark:text-gray-100 underline underline-offset-4">{p.urlLabel === "GitHub" ? "Code on GitHub" : p.urlLabel === "YouTube" ? "YouTube" : host(p.url)}</a>
+                {p.links?.map((l) => (
+                  <a href={l.href} class="relative z-10 text-gray-500 underline underline-offset-4 hover:text-gray-900 dark:hover:text-gray-100">{l.label}</a>
+                ))}
+                {p.code && (
+                  <a href={p.code} class="relative z-10 text-gray-500 underline underline-offset-4 hover:text-gray-900 dark:hover:text-gray-100">Code</a>
+                )}
+                {p.article && (
+                  <a href={`/articles/${p.article}`} class="relative z-10 text-gray-500 underline underline-offset-4 hover:text-gray-900 dark:hover:text-gray-100">Write-up</a>
+                )}
+              </div>
             </div>
-          </article>
-        ))
-      )
-    }
+          </li>
+        ))}
+        <li class="relative flex flex-col border border-dashed border-gray-300 dark:border-gray-700 p-6">
+          <div class="text-gray-700 dark:text-gray-300 mb-5 w-28 shrink-0" aria-hidden="true" set:html={doodleFor("mczone")} />
+          <h3 class="text-2xl font-bold mb-2"><a href="https://mczone.co" class="after:absolute after:inset-0 focus:outline-none focus-visible:underline">MC Zone and Avicus</a></h3>
+          <p class="text-gray-600 dark:text-gray-400 mb-4">
+            As a teenager, in 2012, I started MC Zone, a Minecraft server network for minigames like The Walls and Survival Games. At its peak 3,500 people played at once. In 2013 it became the Avicus Network, which ran until 2018.
+          </p>
+          <div class="mt-auto flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <a href="https://mczone.co" class="relative z-10 underline underline-offset-4 hover:text-gray-900 dark:hover:text-gray-100 font-medium text-gray-900 dark:text-gray-100">MC Zone archive</a>
+            <a href="https://avicus.net" class="relative z-10 underline underline-offset-4 hover:text-gray-900 dark:hover:text-gray-100 text-gray-500">Avicus archive</a>
+          </div>
+        </li>
+        <li class="relative flex flex-col border border-dashed border-gray-300 dark:border-gray-700 p-6">
+          <div class="text-gray-700 dark:text-gray-300 mb-5 w-28 shrink-0" aria-hidden="true" set:html={doodleFor("everything-else")} />
+          <h3 class="text-2xl font-bold mb-2"><a href="https://github.com/thekeenant" class="after:absolute after:inset-0 focus:outline-none focus-visible:underline">Everything else</a></h3>
+          <p class="text-gray-600 dark:text-gray-400 mb-4">
+            Older and smaller work, from game server plugins to Flutter libraries, is on GitHub.
+          </p>
+          <div class="mt-auto text-sm">
+            <a href="https://github.com/thekeenant" class="relative z-10 underline underline-offset-4 hover:text-gray-900 dark:hover:text-gray-100 font-medium text-gray-900 dark:text-gray-100">github.com/thekeenant</a>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+
+    <section id="into" aria-labelledby="into-heading" class="mt-16 scroll-mt-6">
+      <h2 id="into-heading" class="text-2xl font-bold mb-4">Things I'm into</h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-gray-700 dark:text-gray-300">
+        <li>Learning guitar, slowly but on a schedule now</li>
+        <li>Rock climbing, bouldering and ice climbing</li>
+        <li>Photography, with my Fujifilm X-T4</li>
+        <li>Soccer: three leagues in 2026, one in the summer and two in the fall, and exactly one win between them 🙃</li>
+        <li>Building random projects, like the ones above, with a 3D printer for the bits I can't buy</li>
+        <li><s>Sour Patch Kids</s> <a href="https://www.traderjoes.com/home/products/pdp/super-sour-scandinavian-swimmers-065556" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">Scandinavian Swimmers</a></li>
+        <li>Collecting domains, a few too many: <a href="/domains" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">some are for sale</a></li>
+      </ul>
+    </section>
+
+    <section id="on-ai" aria-labelledby="on-ai-heading" class="mt-16 scroll-mt-6">
+      <h2 id="on-ai-heading" class="text-2xl font-bold mb-4">On AI</h2>
+      <p class="text-gray-700 dark:text-gray-300">
+        I use AI a lot, including to build most of this site. I'm open about it because I get that not everyone wants to read AI slop, and that's totally fine. But if you want to know how one of these projects works, or your own Claude wants to learn something from it, the write-ups are there to use. They're tools, not creative pieces. Anything I write myself is marked <OriginBadge handwritten link={false} />, and everything else is marked <OriginBadge link={false} />.
+      </p>
+    </section>
+
+    <section id="writing" aria-labelledby="writing-heading" class="mt-16 scroll-mt-6">
+      <h2 id="writing-heading" class="text-2xl font-bold mb-4"><a href="/articles" class="hover:underline underline-offset-4">Recent writing</a></h2>
+      <ul class="space-y-3">
+        {recent.map((a) => (
+          <li class="flex items-center gap-3">
+            <span class="w-14 h-14 shrink-0 text-gray-700 dark:text-gray-300 [&>svg]:w-full [&>svg]:h-full" aria-hidden="true" set:html={doodleFor(a.data.doodle) ?? ""} />
+            <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <a href={`/articles/${a.slug}`} class="font-medium underline-offset-4 hover:underline">{a.data.title}</a>
+            <time datetime={a.data.date.toISOString()} class="text-sm text-gray-500">{fmtDate(a.data.date)}</time>
+            <OriginBadge handwritten={a.data.handwritten} />
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-4"><a href="/articles" class="text-gray-600 dark:text-gray-400 underline underline-offset-4 hover:no-underline">All writing</a></p>
+    </section>
   </div>
 </BaseLayout>
+
+<script>
+  import "../scripts/crab-rave.ts";
+</script>
