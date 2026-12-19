@@ -165,7 +165,7 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
       <ul class="space-y-3">
         {recent.map((a) => (
           <li class="flex items-center gap-3">
-            <span class="w-10 h-10 shrink-0 text-gray-700 dark:text-gray-300 [&>svg]:w-full [&>svg]:h-full" aria-hidden="true" set:html={doodleFor(a.data.doodle) ?? ""} />
+            <span class="w-14 h-14 shrink-0 text-gray-700 dark:text-gray-300 [&>svg]:w-full [&>svg]:h-full" aria-hidden="true" set:html={doodleFor(a.data.doodle) ?? ""} />
             <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <a href={`/articles/${a.slug}`} class="font-medium underline-offset-4 hover:underline">{a.data.title}</a>
             <time datetime={a.data.date.toISOString()} class="text-sm text-gray-500">{fmtDate(a.data.date)}</time>

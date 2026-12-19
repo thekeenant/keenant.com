@@ -4,6 +4,7 @@ slug: dinner-party-tablet
 description: "Put the drinks menu on an e-ink tablet, with each recipe on the page behind it, and let guests sign up for what they want."
 date: 2026-12-19
 handwritten: true
+doodle: dinner-party-tablet
 tags: ["ai", "remarkable", "hosting"]
 ---
 
