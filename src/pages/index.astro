@@ -161,7 +161,7 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
     </section>
 
     <section id="writing" aria-labelledby="writing-heading" class="mt-16 scroll-mt-6">
-      <h2 id="writing-heading" class="text-2xl font-bold mb-4">Recent writing</h2>
+      <h2 id="writing-heading" class="text-2xl font-bold mb-4"><a href="/articles" class="hover:underline underline-offset-4">Recent writing</a></h2>
       <ul class="space-y-3">
         {recent.map((a) => (
           <li class="flex items-center gap-3">
