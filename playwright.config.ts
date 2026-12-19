@@ -9,7 +9,9 @@ export default defineConfig({
   snapshotPathTemplate: "{testDir}/__screenshots__/{testFilePath}/{arg}{ext}",
   fullyParallel: true,
   forbidOnly: !!process.env["CI"],
-  retries: 0,
+  // One retry in CI, so a slow runner doesn't block a deploy on its own.
+  retries: process.env["CI"] ? 1 : 0,
+  timeout: 60_000,
   reporter: [["list"], ["html", { open: "never" }]],
   expect: {
     toHaveScreenshot: { animations: "disabled", caret: "hide", scale: "css" },

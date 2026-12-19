@@ -44,7 +44,14 @@ for (const viewport of viewports) {
         colorScheme: theme,
       });
 
-      test.beforeEach(async ({ page }) => {
+      test.beforeEach(async ({ page, baseURL }) => {
+        // Only the site under test: an outside script (analytics, fonts from a CDN) can hold a
+        // request open, so the page never settles, and it changes on its own schedule anyway.
+        const origin = new URL(baseURL ?? "http://127.0.0.1").origin;
+        await page.route(
+          (url) => url.origin !== origin && url.protocol !== "data:",
+          (route) => route.abort(),
+        );
         // BaseLayout reads localStorage "theme" before first paint.
         await page.addInitScript((t: string) => {
           window.localStorage.setItem("theme", t);
@@ -53,7 +60,7 @@ for (const viewport of viewports) {
 
       for (const { name, path } of pages) {
         test(name, async ({ page }) => {
-          await page.goto(path, { waitUntil: "networkidle" });
+          await page.goto(path, { waitUntil: "load" });
           await expect(page.locator("iframe")).toHaveCount(0);
           const isDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
           expect(isDark).toBe(theme === "dark");
