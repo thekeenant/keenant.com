@@ -36,3 +36,7 @@ Thumbs.db
 
 # Misc
 .sass-cache/
+
+# Playwright
+playwright-report/
+test-results/
