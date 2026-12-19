@@ -81,7 +81,7 @@ import "../styles/global.css";
 
     <nav class="border-b border-gray-200 dark:border-gray-800">
       <div
-        class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center"
+        class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center gap-4"
       >
         <a
           href="/"
@@ -90,8 +90,8 @@ import "../styles/global.css";
           keenant.com
         </a>
         <div class="flex items-center gap-4">
-          <a href="/about" class="hover:text-gray-600 dark:hover:text-gray-400">
-            About Me
+          <a href="/#writing" class="hover:text-gray-600 dark:hover:text-gray-400">
+            Writing
           </a>
           <button
             id="search-toggle"
@@ -188,7 +188,7 @@ import "../styles/global.css";
     </div>
 
     <main id="content" class="max-w-4xl mx-auto px-4 py-8">
-      <!-- Default prose wrapper so Markdown pages (about, etc.) are styled like articles -->
+      <!-- Default prose wrapper so Markdown pages (404, etc.) are styled like articles -->
       {bare ? (
         <slot />
       ) : (
@@ -209,8 +209,8 @@ import "../styles/global.css";
           <a href="/" class="hover:text-gray-900 dark:hover:text-gray-100"
             >Home</a
           >
-          <a href="/about" class="hover:text-gray-900 dark:hover:text-gray-100"
-            >About Me</a
+          <a href="/#writing" class="hover:text-gray-900 dark:hover:text-gray-100"
+            >Writing</a
           >
         </div>
       </div>

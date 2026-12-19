@@ -15,20 +15,61 @@ const fmtDate = (d: Date) =>
   d.toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" });
 // The first card spans both columns; so does the last one when it would sit alone.
 const wide = (i: number) => i === 0 || (i === projects.length - 1 && (projects.length - 1) % 2 === 1);
+// The subway lines near home. Colors are the MTA's.
+const lines = [
+  { name: "E", color: "#0039a6", text: "#fff" },
+  { name: "7", color: "#b933ad", text: "#fff" },
+  { name: "G", color: "#6cbe45", text: "#fff" },
+];
+
+// Lines from places I used to live, most recent first: near the L, then Ktown.
+const retired = [
+  { name: "L", color: "#a7a9ac", text: "#fff", where: "from Williamsburg" },
+  ...["B", "D", "F", "M"].map((name) => ({ name, color: "#ff6319", text: "#fff", where: "from around Koreatown" })),
+  ...["N", "Q", "R", "W"].map((name) => ({ name, color: "#fccc0a", text: "#1f2937", where: "from around Koreatown" })),
+];
+
 const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
 ---
 
 <BaseLayout title="Home" description="Keenan Thompson: projects and writing." bare>
   <div>
-    <section class="pt-10 pb-12 max-w-2xl">
-      <h1 class="text-4xl sm:text-5xl font-bold tracking-tight mb-4">Keenan Thompson</h1>
-      <p class="text-lg text-gray-600 dark:text-gray-400">
-        Software engineer in New York City. I build small, useful things, mostly in Rust, because I like arguing with a compiler. Then I write about how it went.
-      </p>
-      <div class="flex gap-5 mt-5 text-sm font-medium">
-        <a href="https://github.com/thekeenant" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">GitHub</a>
-        <a href="mailto:keenan@keenant.com" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">Email</a>
-        <a href="/about" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">About</a>
+    <section class="pt-8 pb-12 flex flex-col sm:flex-row sm:items-center gap-6">
+      <svg viewBox="0 0 140 150" class="w-32 sm:w-36 shrink-0 text-gray-800 dark:text-gray-200" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Doodle: a stick figure holding up a small LED arrival sign">
+        <circle cx="52" cy="30" r="14" />
+        <path d="M46 28 h 0.1 M 58 28 h 0.1" stroke-width="3" />
+        <path d="M46 36 C 50 40, 55 40, 58 36" stroke-width="1.8" />
+        <path d="M52 44 C 51 70, 52 85, 52 100" />
+        <path d="M52 100 L 38 136 M 52 100 L 66 136" />
+        <path d="M52 60 L 30 82" />
+        <path d="M52 58 C 70 54, 80 50, 88 46" />
+        <path d="M84 30 C 100 28, 118 29, 134 31 L 133 58 C 118 60, 100 59, 85 58 Z" fill="#111827" />
+        <circle cx="96" cy="44" r="6" fill="#b933ad" stroke="none" />
+        <text x="96" y="47.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" stroke="none" font-family="Helvetica, Arial, sans-serif">7</text>
+        <text x="118" y="48" text-anchor="middle" font-size="11" fill="#fbbf24" stroke="none" font-family="ui-monospace, monospace" font-weight="700">3m</text>
+      </svg>
+      <div class="max-w-2xl">
+        <h1 class="text-4xl sm:text-5xl font-bold tracking-tight mb-4">Hi, I'm Keenan.</h1>
+        <p class="text-lg text-gray-600 dark:text-gray-400">
+          I'm a software engineer in New York City, which mostly means I spend a lot of time thinking about trains. I build small, useful things, mostly in Rust, because I like arguing with a compiler. Then I write about how it went.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 mt-4 text-sm text-gray-600 dark:text-gray-400">
+          <span>My lines:</span>
+          {lines.map((l) => (
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full font-bold text-sm" style={`background:${l.color};color:${l.text}`} title={`${l.name} train, near home, by Long Island City`} aria-label={`${l.name} train, near home, by Long Island City`}>{l.name}</span>
+          ))}
+          <span class="ml-2">Retired:</span>
+          {retired.map((l) => (
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full font-bold text-xs opacity-50 cursor-help" style={`background:${l.color};color:${l.text}`} title={`${l.name} train, ${l.where}`} aria-label={`${l.name} train, ${l.where}`}>{l.name}</span>
+          ))}
+          <svg viewBox="0 0 44 22" class="w-11 h-6 opacity-60 cursor-help" role="img" aria-label="Black 2013 Kia Rio, driven across the country from Minnesota to California" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><title>Black 2013 Kia Rio, driven across the country from Minnesota to California</title><path d="M3 15 C 3 12, 4 11, 8 10.5 L 13 6.5 C 15 5, 26 5, 30 6.5 L 37 10 C 40 10.5, 41 12, 41 15 Z" fill="#111827"/><path d="M14.5 7.5 L 12 10.5 L 34 10.5 L 29 7.5 Z" fill="#9ca3af" stroke="none" opacity="0.7"/><path d="M22 7 V 10.5" stroke="#111827"/><circle cx="12" cy="15.5" r="3.3" fill="#111" /><circle cx="33" cy="15.5" r="3.3" fill="#111"/><circle cx="12" cy="15.5" r="1.2" fill="#9ca3af" stroke="none"/><circle cx="33" cy="15.5" r="1.2" fill="#9ca3af" stroke="none"/></svg>
+          <svg viewBox="0 0 44 22" class="w-11 h-6 opacity-60 cursor-help" role="img" aria-label="Red 2007 Kia Spectra, from high school and some college in Minnesota" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><title>Red 2007 Kia Spectra, from high school and some college in Minnesota</title><path d="M2 15 C 2 12, 3 11, 7 10.5 L 12 6.5 C 14 5.2, 24 5.2, 27 6.5 L 31 10 L 39 10.5 C 41.5 11, 42 12.5, 42 15 Z" fill="#dc2626"/><path d="M13.5 7.5 L 11 10.5 L 30 10.5 L 26.5 7.5 Z" fill="#9ca3af" stroke="none" opacity="0.7"/><path d="M20.5 7 V 10.5" stroke="#dc2626"/><circle cx="11" cy="15.5" r="3.3" fill="#111"/><circle cx="34" cy="15.5" r="3.3" fill="#111"/><circle cx="11" cy="15.5" r="1.2" fill="#9ca3af" stroke="none"/><circle cx="34" cy="15.5" r="1.2" fill="#9ca3af" stroke="none"/></svg>
+        </div>
+        <div class="flex flex-wrap gap-5 mt-5 text-sm font-medium">
+          <a href="mailto:keenan@keenant.com" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">Email</a>
+          <a href="https://github.com/thekeenant" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">GitHub</a>
+          <a href="https://www.linkedin.com/in/thekeenant/" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">LinkedIn</a>
+        </div>
       </div>
     </section>
 
@@ -120,6 +161,25 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
           ))}
         </ul>
       )}
+    </section>
+
+    <section id="into" aria-labelledby="into-heading" class="mt-16 scroll-mt-6">
+      <h2 id="into-heading" class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-4">Things I'm into</h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-gray-700 dark:text-gray-300 max-w-2xl">
+        <li>Learning guitar, slowly but on a schedule now</li>
+        <li>Rock climbing</li>
+        <li>Photography, with my Fujifilm X-T4</li>
+        <li>Soccer: three leagues in 2026, one in the summer and two in the fall, and exactly one win between them 🙃</li>
+        <li>Building random projects, like the ones above, with a 3D printer for the bits I can't buy</li>
+        <li>Collecting domains, a few too many: <a href="/domains" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">some are for sale</a></li>
+      </ul>
+    </section>
+
+    <section id="on-ai" aria-labelledby="on-ai-heading" class="mt-16 scroll-mt-6 max-w-2xl">
+      <h2 id="on-ai-heading" class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-4">On AI</h2>
+      <p class="text-gray-700 dark:text-gray-300">
+        I use AI a lot, including to write most of this site. Where I stand on it is in <a href="/articles/ai" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">Handing off the hard part</a>. Anything I write myself is marked <OriginBadge handwritten link={false} />, and everything else is marked <OriginBadge link={false} />.
+      </p>
     </section>
   </div>
 </BaseLayout>
