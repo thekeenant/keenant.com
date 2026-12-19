@@ -1,0 +1,36 @@
+---
+// Says how an article was written: by me by hand, or with the help of AI. Every article is
+// one or the other. It works as a tag: clicking it lists the other articles
+// written the same way. On the About page it is plain text.
+interface Props {
+  handwritten?: boolean;
+  link?: boolean;
+}
+const { handwritten = false, link = true } = Astro.props;
+const label = handwritten ? "handwritten" : "AI-assisted";
+const icon = handwritten ? "✍️" : "🤖";
+// The searchable tag (see articles.json), so clicking it works like any other tag.
+const tag = handwritten ? "handwritten" : "ai-assisted";
+const title = handwritten ? "Written by me, without AI" : "Written by me with the help of AI";
+const colors = handwritten
+  ? "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200"
+  : "bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-200";
+const classes = `inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium no-underline ${colors}`;
+---
+
+{
+  link ? (
+    <button
+      type="button"
+      class={`tag-button ${classes} hover:opacity-80 transition-opacity cursor-pointer`}
+      data-tag={tag}
+      title={`${title}. Show all ${label} articles.`}
+    >
+      <span aria-hidden="true">{icon}</span>{label}
+    </button>
+  ) : (
+    <span class={classes} title={title}>
+      <span aria-hidden="true">{icon}</span>{label}
+    </span>
+  )
+}

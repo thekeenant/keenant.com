@@ -35,6 +35,8 @@ export default defineConfig({
     rehypePlugins: [rehypeKatex],
   },
   vite: {
+    // Let the dev server answer on the tailnet (tailscale serve) too.
+    server: { allowedHosts: [".ts.net"] },
     resolve: {
       alias: {
         "@lib": path.resolve(srcDir, "lib"),

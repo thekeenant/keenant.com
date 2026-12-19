@@ -14,7 +14,8 @@ export async function GET() {
       title: article.data.title,
       description: article.data.description,
       date: article.data.date.toISOString(),
-      tags: article.data.tags || [],
+      // How it was written is also a searchable tag: #handwritten or #ai-assisted.
+      tags: [...(article.data.tags || []), article.data.handwritten ? "handwritten" : "ai-assisted"],
       author: authorName,
       doodle: doodleSvg(article.data.doodle),
       // include raw markdown/content so client-side search can match article body

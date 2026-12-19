@@ -1,0 +1,258 @@
+---
+// Climbing the levels of automation in software: a stepped pyramid coming to a
+// pointed "?" apex, with a stick figure climbing the ledges up to "now".
+const F = "'Comic Sans MS', 'Comic Neue', sans-serif";
+const GREEN = "#16a34a";
+
+const CX = 320;
+const Y_APEX = 46;
+const APEX_H = 74; // pointed capstone triangle from Y_APEX to Y_TIERS
+const Y_TIERS = Y_APEX + APEX_H; // 120
+const H = 46; // 6 stepped tiers * 46 = 276px -> bottom at 396
+const STEP_W = 26;
+const HW_APEX_BASE = 88;
+
+// Deterministic slight wobble so the pyramid reads as hand-drawn.
+let seed = 13;
+const jitter = (amt: number) => {
+  seed = (seed * 16807) % 2147483647;
+  return (seed / 2147483647 - 0.5) * amt;
+};
+
+const edge = (x0: number, y0: number, x1: number, y1: number) => {
+  const mx = (x0 + x1) / 2 + jitter(2.2);
+  const my = (y0 + y1) / 2 + jitter(2.0);
+  return `Q ${mx.toFixed(1)} ${my.toFixed(1)}, ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+};
+
+// Pointed capstone triangle at the very top: what we can't even picture yet.
+const apexD = [
+  `M ${CX.toFixed(1)} ${Y_APEX.toFixed(1)}`,
+  edge(CX, Y_APEX, CX + HW_APEX_BASE, Y_TIERS),
+  edge(CX + HW_APEX_BASE, Y_TIERS, CX - HW_APEX_BASE, Y_TIERS),
+  edge(CX - HW_APEX_BASE, Y_TIERS, CX, Y_APEX),
+  "Z",
+].join(" ");
+
+type Tier = {
+  lines: string[];
+  kind: "future" | "now" | "past-ai" | "pre-ai";
+  note?: string;
+};
+
+// Top stepped tier (index 0) to bottom (index 5)
+const tiers: Tier[] = [
+  { lines: ["runs without humans"], kind: "future" },
+  { lines: ["builds & ships whole products"], kind: "future", note: "later?" },
+  { lines: ["solves problems on its own"], kind: "now", note: "now" },
+  { lines: ["builds a piece step by step"], kind: "past-ai" },
+  { lines: ["finishes a line"], kind: "past-ai" },
+  { lines: ["finishes a word"], kind: "pre-ai", note: "pre-AI" },
+];
+
+const shapes = tiers.map((t, i) => {
+  const y0 = Y_TIERS + i * H;
+  const y1 = y0 + H;
+  const hw = HW_APEX_BASE + (i + 1) * STEP_W;
+  const xl = CX - hw;
+  const xr = CX + hw;
+  const d = [
+    `M ${xl.toFixed(1)} ${y0.toFixed(1)}`,
+    edge(xl, y0, xr, y0),
+    edge(xr, y0, xr, y1),
+    edge(xr, y1, xl, y1),
+    edge(xl, y1, xl, y0),
+    "Z",
+  ].join(" ");
+  const ym = (y0 + y1) / 2;
+  return { ...t, d, xl, xr, y0, y1, ym };
+});
+---
+
+<figure class="not-prose my-8">
+  <svg
+    viewBox="0 0 680 412"
+    class="w-full max-w-2xl mx-auto text-gray-700 dark:text-gray-300"
+    fill="none"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    role="img"
+    aria-label="A stepped pyramid coming to a pointed apex, titled how much of the work we hand off, scaling from bottom to top: pre-AI finishing a word, finishing a line, building a piece step by step, solving problems on its own (marked now, with a stick figure climbing the steps up to it), then three dashed future tiers grouped under a later brace: building and shipping whole products, running without humans, and a pointed question-mark tip."
+  >
+    <text x={CX} y="24" text-anchor="middle" font-size="15" font-weight="700" font-family={F} fill="currentColor" stroke="none">how much of the work we hand off</text>
+
+    <!-- Pointed apex: levels beyond what we can even picture yet -->
+    <g>
+      <path d={apexD} stroke={GREEN} stroke-width="1.8" stroke-dasharray="5 5" fill="none" />
+      <text
+        x={CX}
+        y={Y_APEX + APEX_H - 16}
+        text-anchor="middle"
+        font-size="22"
+        font-weight="700"
+        font-family={F}
+        fill={GREEN}
+        stroke="none"
+        opacity="0.8"
+      >
+        ?
+      </text>
+    </g>
+
+    {shapes.map((s) => {
+      const stroke = s.kind === "pre-ai" ? "currentColor" : GREEN;
+      const fill = s.kind === "pre-ai" ? "currentColor" : s.kind === "future" ? "none" : GREEN;
+      const fillOpacity = s.kind === "now" ? "0.18" : s.kind === "past-ai" ? "0.09" : s.kind === "pre-ai" ? "0.06" : "0";
+      const dash = s.kind === "future" ? "5 5" : undefined;
+      const sw = s.kind === "now" ? "2.4" : "1.8";
+      const textOpacity = s.kind === "future" ? "0.75" : "1";
+      const fontWeight = s.kind === "now" ? "700" : "400";
+      return (
+        <g>
+          <path d={s.d} stroke={stroke} stroke-width={sw} stroke-dasharray={dash} fill={fill} fill-opacity={fillOpacity} />
+          <text
+            x={CX}
+            y={s.ym + 5}
+            text-anchor="middle"
+            font-size="13.5"
+            font-weight={fontWeight}
+            font-family={F}
+            fill="currentColor"
+            stroke="none"
+            opacity={textOpacity}
+          >
+            {s.lines[0]}
+          </text>
+          {s.note === "now" && (
+            <g>
+              <path
+                d={`M ${(s.xr + 12).toFixed(1)} ${s.ym} C ${(s.xr + 28).toFixed(1)} ${s.ym - 2}, ${(s.xr + 42).toFixed(1)} ${s.ym + 1}, ${(s.xr + 54).toFixed(1)} ${s.ym}`}
+                stroke={GREEN}
+                stroke-width="2.2"
+              />
+              <path
+                d={`M ${(s.xr + 12).toFixed(1)} ${s.ym} l 9 -5 M ${(s.xr + 12).toFixed(1)} ${s.ym} l 9 5`}
+                stroke={GREEN}
+                stroke-width="2.2"
+              />
+              <text
+                x={s.xr + 62}
+                y={s.ym + 5}
+                text-anchor="start"
+                font-size="14"
+                font-weight="700"
+                font-family={F}
+                fill={GREEN}
+                stroke="none"
+              >
+                now
+              </text>
+            </g>
+          )}
+          {s.note === "later?" && (
+            <g opacity="0.85">
+              {/* Clean right-facing curly brace spanning the apex + top 2 future tiers */}
+              <path
+                d={`M ${(s.xr + 8).toFixed(1)} ${Y_APEX + 6} C ${(s.xr + 18).toFixed(1)} ${Y_APEX + 6}, ${(s.xr + 18).toFixed(1)} ${Y_APEX + 16}, ${(s.xr + 18).toFixed(1)} ${Y_APEX + 26} L ${(s.xr + 18).toFixed(1)} ${Y_TIERS + 2} C ${(s.xr + 18).toFixed(1)} ${Y_TIERS + 12}, ${(s.xr + 20).toFixed(1)} ${Y_TIERS + 14}, ${(s.xr + 28).toFixed(1)} ${Y_TIERS + 16} C ${(s.xr + 20).toFixed(1)} ${Y_TIERS + 18}, ${(s.xr + 18).toFixed(1)} ${Y_TIERS + 20}, ${(s.xr + 18).toFixed(1)} ${Y_TIERS + 30} L ${(s.xr + 18).toFixed(1)} ${Y_TIERS + 2 * H - 24} C ${(s.xr + 18).toFixed(1)} ${Y_TIERS + 2 * H - 14}, ${(s.xr + 18).toFixed(1)} ${Y_TIERS + 2 * H - 4}, ${(s.xr + 8).toFixed(1)} ${Y_TIERS + 2 * H - 4}`}
+                stroke={GREEN}
+                stroke-width="1.8"
+              />
+              <text
+                x={s.xr + 36}
+                y={Y_TIERS + 21}
+                text-anchor="start"
+                font-size="13.5"
+                font-family={F}
+                fill={GREEN}
+                stroke="none"
+              >
+                later?
+              </text>
+            </g>
+          )}
+          {s.note === "pre-AI" && (
+            <text
+              x={s.xr + 14}
+              y={s.ym + 5}
+              text-anchor="start"
+              font-size="12.5"
+              font-family={F}
+              fill="currentColor"
+              stroke="none"
+              opacity="0.6"
+            >
+              pre-AI
+            </text>
+          )}
+        </g>
+      );
+    })}
+
+    <!-- Stick figure climbing the left ledges up to "now" -->
+    <g class="doodle-climb" stroke="currentColor" stroke-width="2">
+      <circle cx="0" cy="-32" r="6" />
+      <path d="M 0 -26 L 1 -13" />
+      <path d="M 0 -22 L 9 -25 M 0 -22 L -7 -16" />
+      <path d="M 1 -13 L 7 0 M 1 -13 L -6 0" />
+    </g>
+  </svg>
+  <figcaption class="text-center text-sm text-gray-500 dark:text-gray-400 mt-2">
+    We've been climbing this pyramid for a long time; AI just picked up the pace.
+  </figcaption>
+</figure>
+
+<style>
+  .doodle-climb {
+    transform: translate(167px, 212px);
+    animation: doodle-climb-steps 7.5s ease-in-out infinite;
+  }
+  @keyframes doodle-climb-steps {
+    0%, 7% {
+      transform: translate(89px, 350px);
+      opacity: 1;
+    }
+    13% {
+      transform: translate(99px, 314px);
+      opacity: 1;
+    }
+    19%, 25% {
+      transform: translate(115px, 304px);
+      opacity: 1;
+    }
+    31% {
+      transform: translate(125px, 268px);
+      opacity: 1;
+    }
+    37%, 43% {
+      transform: translate(141px, 258px);
+      opacity: 1;
+    }
+    49% {
+      transform: translate(151px, 222px);
+      opacity: 1;
+    }
+    55%, 88% {
+      transform: translate(167px, 212px);
+      opacity: 1;
+    }
+    93% {
+      transform: translate(167px, 212px);
+      opacity: 0;
+    }
+    95% {
+      transform: translate(89px, 350px);
+      opacity: 0;
+    }
+    100% {
+      transform: translate(89px, 350px);
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .doodle-climb {
+      animation: none;
+      transform: translate(167px, 212px);
+    }
+  }
+</style>

@@ -19,9 +19,9 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const { Content } = await entry.render();
+const { Content, headings } = await entry.render();
 ---
 
-<ArticlePost {...entry.data} slug={entry.slug}>
+<ArticlePost {...entry.data} slug={entry.slug} headings={headings}>
   <Content />
 </ArticlePost>

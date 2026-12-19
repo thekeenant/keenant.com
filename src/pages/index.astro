@@ -3,8 +3,10 @@ import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import TagButton from "../components/TagButton.astro";
+import OriginBadge from "../components/OriginBadge.astro";
 
 import { doodleSvg as doodleFor } from "@lib/doodles";
+import Doodle from "../components/Doodle.astro";
 
 const allArticles = await getCollection("articles");
 const sortedArticles = allArticles
@@ -52,8 +54,9 @@ const sortedArticles = allArticles
                 class="float-right ml-4 mb-2 w-24 sm:w-32 !text-gray-700 dark:!text-gray-300"
                 aria-hidden="true"
                 tabindex="-1"
-                set:html={doodleFor(article.data.doodle)}
-              />
+              >
+                <Doodle name={article.data.doodle} />
+              </a>
             )}
             <a
               href={`/articles/${article.slug}`}
@@ -76,6 +79,7 @@ const sortedArticles = allArticles
               <a href="/about" class="text-sm font-medium hover:underline">
                 Keenan Thompson
               </a>
+              <OriginBadge handwritten={article.data.handwritten} />
               {article.data.tags && article.data.tags.length > 0 ? (
                 <>
                   <div class="flex gap-2 flex-wrap">
