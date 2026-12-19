@@ -14,7 +14,6 @@ const articles = (await getCollection("articles"))
 const fmtDate = (d: Date) =>
   d.toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" });
 // The first card spans both columns; so does the last one when it would sit alone.
-const wide = (i: number) => i === 0 || (i === projects.length - 1 && (projects.length - 1) % 2 === 1);
 // The subway lines near home. Colors are the MTA's.
 const lines = [
   { name: "E", color: "#0039a6", text: "#fff" },
@@ -85,7 +84,7 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
           <span class="tip inline-flex cursor-help" tabindex="0" role="img" aria-label="Red 2007 Kia Spectra, from high school and some college in Minnesota" data-tip="Red 2007 Kia Spectra, from high school and some college in Minnesota"><svg viewBox="0 0 44 22" class="w-11 h-6 opacity-60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15 C 2 12, 3 11, 7 10.5 L 12 6.5 C 14 5.2, 24 5.2, 27 6.5 L 31 10 L 39 10.5 C 41.5 11, 42 12.5, 42 15 Z" fill="#dc2626"/><path d="M13.5 7.5 L 11 10.5 L 30 10.5 L 26.5 7.5 Z" fill="#9ca3af" stroke="none" opacity="0.7"/><path d="M20.5 7 V 10.5" stroke="#dc2626"/><circle cx="11" cy="15.5" r="3.3" fill="#111"/><circle cx="34" cy="15.5" r="3.3" fill="#111"/><circle cx="11" cy="15.5" r="1.2" fill="#9ca3af" stroke="none"/><circle cx="34" cy="15.5" r="1.2" fill="#9ca3af" stroke="none"/></svg></span>
         </div>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-3 mt-6 text-sm font-medium">
-          <a href="mailto:keenan@keenant.com" class="inline-flex items-center gap-2 bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900 px-4 py-2.5 hover:bg-gray-700 dark:hover:bg-gray-300">Email me <span class="font-normal opacity-75">keenan@keenant.com</span></a>
+          <a href="mailto:keenan@keenant.com" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">keenan@keenant.com</a>
           <a href="https://github.com/thekeenant" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">GitHub</a>
           <a href="https://www.linkedin.com/in/thekeenant/" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">LinkedIn</a>
         </div>
@@ -93,32 +92,26 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
     </section>
 
     <section id="projects" aria-labelledby="projects-heading" class="scroll-mt-6">
-      <h2 id="projects-heading" class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-5">Projects</h2>
+      <h2 id="projects-heading" class="text-2xl font-bold mb-5">Projects</h2>
       <ul class="grid gap-5 sm:grid-cols-2">
-        {projects.map((p, i) => (
+        {projects.map((p) => (
           <li
-            class:list={[
-              "relative flex flex-col border border-gray-200 dark:border-gray-800 p-5",
-              wide(i) && "sm:col-span-2 sm:flex-row sm:items-center sm:gap-8",
-            ]}
+            class="relative flex flex-col border border-gray-200 dark:border-gray-800 p-6 sm:aspect-square"
           >
             {doodleFor(p.doodle) && (
               <div
-                class:list={[
-                  "text-gray-700 dark:text-gray-300 mb-4 shrink-0",
-                  wide(i) ? "w-28 sm:w-44 sm:mb-0" : "w-24",
-                ]}
+                class="text-gray-700 dark:text-gray-300 mb-5 w-28 shrink-0"
                 aria-hidden="true"
                 set:html={doodleFor(p.doodle)}
               />
             )}
             <div class="flex flex-col flex-1">
-              <h3 class:list={["font-bold mb-2", i === 0 ? "text-3xl" : "text-2xl"]}>
+              <h3 class="text-2xl font-bold mb-2">
                 <a href={p.url} class="after:absolute after:inset-0 focus:outline-none focus-visible:underline">{p.name}</a>
               </h3>
               <p class="text-gray-600 dark:text-gray-400 mb-4">{p.summary}</p>
               <div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                <a href={p.url} class="relative z-10 font-medium text-gray-900 dark:text-gray-100 underline underline-offset-4">{p.urlLabel === "GitHub" ? "Code on GitHub" : p.urlLabel === "YouTube" ? "YouTube" : host(p.url)} →</a>
+                <a href={p.url} class="relative z-10 font-medium text-gray-900 dark:text-gray-100 underline underline-offset-4">{p.urlLabel === "GitHub" ? "Code on GitHub" : p.urlLabel === "YouTube" ? "YouTube" : host(p.url)}</a>
                 {p.links?.map((l) => (
                   <a href={l.href} class="relative z-10 text-gray-500 underline underline-offset-4 hover:text-gray-900 dark:hover:text-gray-100">{l.label}</a>
                 ))}
@@ -128,42 +121,42 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
                 {p.article && (
                   <a href={`/articles/${p.article}`} class="relative z-10 text-gray-500 underline underline-offset-4 hover:text-gray-900 dark:hover:text-gray-100">Write-up</a>
                 )}
-                <span class="ml-auto text-xs text-gray-500">{p.stack.join(", ")}</span>
               </div>
             </div>
           </li>
         ))}
-      </ul>
-      <aside
-        aria-labelledby="memory-heading"
-        class="relative mt-5 flex items-center gap-6 border border-dashed border-gray-300 dark:border-gray-700 p-5 opacity-70 grayscale"
-      >
-        <div class="hidden sm:block w-20 shrink-0 text-gray-600 dark:text-gray-400" aria-hidden="true" set:html={doodleFor("mczone")} />
-        <div class="flex-1">
-          <h3 id="memory-heading" class="text-xl font-semibold mb-2"><a href="https://mczone.co" class="after:absolute after:inset-0 focus:outline-none focus-visible:underline">MC Zone and Avicus</a></h3>
-          <p class="text-gray-600 dark:text-gray-400 mb-3">
+        <li class="relative flex flex-col border border-dashed border-gray-300 dark:border-gray-700 p-6 sm:aspect-square">
+          <div class="text-gray-700 dark:text-gray-300 mb-5 w-20 shrink-0" aria-hidden="true" set:html={doodleFor("mczone")} />
+          <h3 class="text-2xl font-bold mb-2"><a href="https://mczone.co" class="after:absolute after:inset-0 focus:outline-none focus-visible:underline">MC Zone and Avicus</a></h3>
+          <p class="text-gray-600 dark:text-gray-400 mb-4">
             As a teenager, in 2012, I started MC Zone, a Minecraft server network for minigames like The Walls and Survival Games. At its peak 3,500 people played at once. In 2013 it became the Avicus Network, which ran until 2018.
           </p>
-          <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
-            <a href="https://mczone.co" class="relative z-10 underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-300">MC Zone archive</a>
-            <a href="https://avicus.net" class="relative z-10 underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-300">Avicus archive</a>
+          <div class="mt-auto flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <a href="https://mczone.co" class="relative z-10 underline underline-offset-4 hover:text-gray-900 dark:hover:text-gray-100 font-medium text-gray-900 dark:text-gray-100">MC Zone archive</a>
+            <a href="https://avicus.net" class="relative z-10 underline underline-offset-4 hover:text-gray-900 dark:hover:text-gray-100 text-gray-500">Avicus archive</a>
           </div>
-        </div>
-      </aside>
-      <p class="mt-5 text-sm text-gray-500">
-        Other old work, from game server plugins to Flutter libraries, is on <a href="https://github.com/thekeenant?tab=repositories" class="underline underline-offset-4 hover:text-gray-900 dark:hover:text-gray-100">GitHub</a>.
-      </p>
+        </li>
+        <li class="relative flex flex-col border border-dashed border-gray-300 dark:border-gray-700 p-6 sm:aspect-square">
+          <h3 class="text-2xl font-bold mb-2"><a href="https://github.com/thekeenant" class="after:absolute after:inset-0 focus:outline-none focus-visible:underline">Everything else</a></h3>
+          <p class="text-gray-600 dark:text-gray-400 mb-4">
+            Older and smaller work, from game server plugins to Flutter libraries, is on GitHub.
+          </p>
+          <div class="mt-auto text-sm">
+            <a href="https://github.com/thekeenant" class="relative z-10 underline underline-offset-4 hover:text-gray-900 dark:hover:text-gray-100 font-medium text-gray-900 dark:text-gray-100">github.com/thekeenant</a>
+          </div>
+        </li>
+      </ul>
     </section>
 
     <section id="now" aria-labelledby="now-heading" class="mt-16 scroll-mt-6 max-w-2xl">
-      <h2 id="now-heading" class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-4">Now <time datetime={now.updated} class="ml-2 normal-case tracking-normal font-normal">as of {now.label}</time></h2>
+      <h2 id="now-heading" class="text-2xl font-bold mb-4">Now <time datetime={now.updated} class="ml-2 text-base font-normal text-gray-500">as of {now.label}</time></h2>
       <ul class="list-disc pl-5 space-y-1.5 text-gray-700 dark:text-gray-300">
         {now.items.map((item) => <li set:html={item} />)}
       </ul>
     </section>
 
     <section id="writing" aria-labelledby="writing-heading" class="mt-16 scroll-mt-6">
-      <h2 id="writing-heading" class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-2">Writing</h2>
+      <h2 id="writing-heading" class="text-2xl font-bold mb-4">Writing</h2>
       {articles.length === 0 ? (
         <p class="py-4 text-gray-500">No posts yet.</p>
       ) : (
@@ -190,7 +183,7 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
     </section>
 
     <section id="work" aria-labelledby="work-heading" class="mt-16 scroll-mt-6 max-w-2xl">
-      <h2 id="work-heading" class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-2">Work</h2>
+      <h2 id="work-heading" class="text-2xl font-bold mb-4">Work</h2>
       <ul class="divide-y divide-gray-200 dark:divide-gray-800">
         {jobs.map((j) => (
           <li class="py-4 flex items-baseline justify-between gap-6">
@@ -209,7 +202,7 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
     </section>
 
     <section id="into" aria-labelledby="into-heading" class="mt-16 scroll-mt-6">
-      <h2 id="into-heading" class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-4">Things I'm into</h2>
+      <h2 id="into-heading" class="text-2xl font-bold mb-4">Things I'm into</h2>
       <ul class="list-disc pl-5 space-y-1.5 text-gray-700 dark:text-gray-300 max-w-2xl">
         <li>Learning guitar, slowly but on a schedule now</li>
         <li>Rock climbing</li>
@@ -221,7 +214,7 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
     </section>
 
     <section id="on-ai" aria-labelledby="on-ai-heading" class="mt-16 scroll-mt-6 max-w-2xl">
-      <h2 id="on-ai-heading" class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-4">On AI</h2>
+      <h2 id="on-ai-heading" class="text-2xl font-bold mb-4">On AI</h2>
       <p class="text-gray-700 dark:text-gray-300">
         I use AI a lot, including to write most of this site. Where I stand on it is in <a href="/articles/ai" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">Handing off the hard part</a>. Anything I write myself is marked <OriginBadge handwritten link={false} />, and everything else is marked <OriginBadge link={false} />.
       </p>
