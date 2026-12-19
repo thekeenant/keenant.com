@@ -382,10 +382,14 @@ function mountEmbeds(): void {
     if (!src) return;
     const frame = document.createElement("iframe");
     frame.title = fig.dataset["embedTitle"] ?? "Embedded chart";
-    frame.loading = "lazy";
+    // Until it reports its height the frame lies, invisible, over the
+    // screenshots. Not hidden, zero-height or off-screen: Chrome stops drawing
+    // a frame from another site in those states, so it would never measure
+    // itself and the screenshots would stay for good.
     frame.allow = "fullscreen";
     frame.className = "w-full rounded-lg border-0";
-    frame.style.cssText = "position:absolute;visibility:hidden;height:0";
+    frame.style.cssText = "position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none";
+    fig.style.position = "relative";
     frame.src = themed(src);
     fig.prepend(frame);
     frames.push({ frame, src });
