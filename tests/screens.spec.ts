@@ -60,6 +60,10 @@ for (const viewport of viewports) {
           await settle(page);
           await expect(page).toHaveScreenshot(`${name}-${viewport.name}-${theme}.png`, {
             fullPage: true,
+            // The footer year is the build year; masking it (with
+            // tabular-nums keeping its width fixed) stops January from
+            // failing every snapshot.
+            mask: [page.locator("[data-copyright-year]")],
           });
         });
       }

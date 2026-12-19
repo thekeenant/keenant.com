@@ -32,5 +32,6 @@ When you upgrade `@playwright/test`, change the image tag in `package.json`
 and `.github/workflows/pages.yml` to the same version and update the
 baselines.
 
-The footer shows the current year, so the baselines need an update in
-January.
+The footer's copyright year is the build year, so the tests mask it
+(`data-copyright-year` in `BaseLayout.astro`, set in `tabular-nums` so its
+width doesn't change); a new year doesn't fail the snapshots.
