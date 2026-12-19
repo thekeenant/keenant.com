@@ -3,6 +3,15 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { projects } from "../data/projects";
 import { doodleSvg as doodleFor } from "@lib/doodles";
 import OriginBadge from "../components/OriginBadge.astro";
+import { getCollection } from "astro:content";
+
+// The three newest published articles; the rest are on /articles.
+const recent = (await getCollection("articles"))
+  .filter((a) => !a.data.draft && !a.data.unlisted)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const fmtDate = (d: Date) =>
+  d.toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" });
 
 // The subway lines near home. Colors are the MTA's.
 const lines = [
@@ -131,16 +140,10 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
       </ul>
     </section>
 
-    <section id="now" aria-labelledby="now-heading" class="mt-16 scroll-mt-6 max-w-2xl">
-      <h2 id="now-heading" class="text-2xl font-bold mb-4">Now <time datetime={now.updated} class="ml-2 text-base font-normal text-gray-500">as of {now.label}</time></h2>
-      <ul class="list-disc pl-5 space-y-1.5 text-gray-700 dark:text-gray-300">
-        {now.items.map((item) => <li set:html={item} />)}
-      </ul>
-    </section>
 
     <section id="into" aria-labelledby="into-heading" class="mt-16 scroll-mt-6">
       <h2 id="into-heading" class="text-2xl font-bold mb-4">Things I'm into</h2>
-      <ul class="list-disc pl-5 space-y-1.5 text-gray-700 dark:text-gray-300 max-w-2xl">
+      <ul class="list-disc pl-5 space-y-1.5 text-gray-700 dark:text-gray-300">
         <li>Learning guitar, slowly but on a schedule now</li>
         <li>Rock climbing</li>
         <li>Photography, with my Fujifilm X-T4</li>
@@ -150,11 +153,25 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
       </ul>
     </section>
 
-    <section id="on-ai" aria-labelledby="on-ai-heading" class="mt-16 scroll-mt-6 max-w-2xl">
+    <section id="on-ai" aria-labelledby="on-ai-heading" class="mt-16 scroll-mt-6">
       <h2 id="on-ai-heading" class="text-2xl font-bold mb-4">On AI</h2>
       <p class="text-gray-700 dark:text-gray-300">
         I use AI a lot, including to build most of this site. I'm open about it because I get that not everyone wants to read AI slop, and that's totally fine. But if you want to know how one of these projects works, or your own Claude wants to learn something from it, the write-ups are there to use. They're tools, not creative pieces. Anything I write myself is marked <OriginBadge handwritten link={false} />, and everything else is marked <OriginBadge link={false} />.
       </p>
+    </section>
+
+    <section id="writing" aria-labelledby="writing-heading" class="mt-16 scroll-mt-6">
+      <h2 id="writing-heading" class="text-2xl font-bold mb-4">Recent writing</h2>
+      <ul class="space-y-3">
+        {recent.map((a) => (
+          <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <a href={`/articles/${a.slug}`} class="font-medium underline-offset-4 hover:underline">{a.data.title}</a>
+            <time datetime={a.data.date.toISOString()} class="text-sm text-gray-500">{fmtDate(a.data.date)}</time>
+            <OriginBadge handwritten={a.data.handwritten} />
+          </li>
+        ))}
+      </ul>
+      <p class="mt-4"><a href="/articles" class="text-gray-600 dark:text-gray-400 underline underline-offset-4 hover:no-underline">All writing</a></p>
     </section>
   </div>
 </BaseLayout>
