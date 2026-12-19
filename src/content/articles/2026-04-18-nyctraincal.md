@@ -19,6 +19,74 @@ It's somewhere I already look. My calendar is on my phone and my laptop, and I c
 
 It's just as readable for software. iCalendar is a plain-text standard from the late 90s that every calendar app understands, and AI assistants can already read calendars through the connectors (MCP servers) they have for Google Calendar and friends. So anything that can see my calendar can see the service changes too, without me building an integration for it.
 
+<figure class="not-prose my-8">
+<svg viewBox="16 38 300 110" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full max-w-xl mx-auto text-gray-800 dark:text-gray-200" role="img" aria-label="My calendar and my AI assistant, drawn as a smiling calendar and a chat bubble talking happily with its eyes closed, each holding a red and white soup can. The cans and string are labelled nyctraincal, the tin-can phone, with a little G train on the string. The calendar says the 7 is running local on Saturday, and the assistant answers: got it, I will tell Keenan to leave early.">
+  <path d="M33 92 C 33 104, 34 114, 34 124 L 64 123 C 64 113, 63 103, 63 91 Z" fill="var(--doodle-paper, transparent)"/>
+  <path d="M33 99 C 43 98, 54 98, 63 98" stroke="#ef4444" stroke-width="3"/>
+  <path d="M40 88 L 40 95 M 56 87 L 56 94" stroke-width="2.4"/>
+  <circle cx="43" cy="108" r="1.6" fill="currentColor" stroke="none"/>
+  <circle cx="53" cy="108" r="1.6" fill="currentColor" stroke="none"/>
+  <path d="M44 114 C 46 117, 51 117, 53 114" stroke-width="1.5"/>
+  <circle cx="39" cy="113" r="2.4" fill="#f472b6" fill-opacity="0.5" stroke="none"/>
+  <circle cx="57" cy="113" r="2.4" fill="#f472b6" fill-opacity="0.5" stroke="none"/>
+  <path d="M33 108 C 28 111, 26 116, 26 122"/>
+  <path d="M63 110 C 68 109, 72 106, 75 102"/>
+  <g transform="translate(74 97) scale(0.65) translate(-74 -97)" stroke-width="2.6">
+  <path d="M74 89 C 82 88, 90 88, 96 89 M 74 105 C 82 106, 90 106, 96 105" fill="none"/>
+  <ellipse cx="74" cy="97" rx="3" ry="8" fill="#cbd5e1"/>
+  <path d="M78 89.4 L 78 97 L 91 97 L 91 89.2 Z" fill="#dc2626" stroke="none"/>
+  <path d="M78 97 L 78 104.6 L 91 104.8 L 91 97 Z" fill="#f8fafc" stroke="none"/>
+  <path d="M79.5 93.6 C 82 91.8, 84 95.2, 86.5 93 C 88 92, 89 92.8, 89.5 93.4" stroke="#fef3c7" stroke-width="1.3"/>
+  <circle cx="84.5" cy="100.8" r="1.8" fill="#eab308" stroke="none"/>
+  <ellipse cx="96" cy="97" rx="3.5" ry="8.2" fill="#e2e8f0"/>
+  </g>
+  <path d="M88.5 97 C 130 132, 190 132, 231.5 99" stroke-width="1.3"/>
+  <g transform="translate(146 113) rotate(-2)">
+    <path d="M0 0 C 0 -9, 3 -12, 12 -12 L 26 -12 C 31 -12, 33 -9, 33 -4 L 33 4 L 0 4 Z" fill="var(--doodle-paper, transparent)"/>
+    <path d="M6 -8 h 6 v 5 h -6 Z M 16 -8 h 6 v 5 h -6 Z" stroke-width="1.2"/>
+    <circle cx="28" cy="-5" r="3.2" fill="#6cbe45" stroke="none"/>
+    <circle cx="8" cy="6" r="2.4"/>
+    <circle cx="25" cy="6" r="2.4"/>
+  </g>
+  <path d="M262 96 C 262 92, 265 90, 270 90 L 289 90 C 294 90, 296 93, 296 97 L 296 114 C 296 118, 293 120, 289 120 L 276 120 L 268 127 L 269 120 C 264 120, 262 118, 262 114 Z" fill="var(--doodle-paper, transparent)"/>
+  <path d="M270.5 104.5 C 272 102.5, 274.5 102.5, 276 104.5 M 281.5 104.5 C 283 102.5, 285.5 102.5, 287 104.5" stroke-width="1.5"/>
+  <path d="M274.5 108.5 C 276.5 107.8, 280.5 107.8, 282.5 108.5 C 282 113.8, 275 113.8, 274.5 108.5 Z" fill="currentColor" stroke-width="1.2"/>
+  <circle cx="269" cy="109" r="2.4" fill="#f472b6" fill-opacity="0.5" stroke="none"/>
+  <circle cx="288" cy="109" r="2.4" fill="#f472b6" fill-opacity="0.5" stroke="none"/>
+  <path d="M292 82 L 293.5 86 L 297.5 87.5 L 293.5 89 L 292 93 L 290.5 89 L 286.5 87.5 L 290.5 86 Z" fill="#a78bfa" stroke="#a78bfa" stroke-width="1"/>
+  <path d="M296 105 C 301 108, 303 113, 303 119"/>
+  <path d="M262 108 C 256 107, 250 105, 246 102"/>
+  <g transform="translate(246 99) scale(0.65) translate(-246 -99)" stroke-width="2.6">
+  <path d="M246 91 C 238 90, 230 90, 224 91 M 246 107 C 238 108, 230 108, 224 107" fill="none"/>
+  <ellipse cx="246" cy="99" rx="3" ry="8" fill="#cbd5e1"/>
+  <path d="M242 91.4 L 242 99 L 229 99 L 229 91.2 Z" fill="#dc2626" stroke="none"/>
+  <path d="M242 99 L 242 106.6 L 229 106.8 L 229 99 Z" fill="#f8fafc" stroke="none"/>
+  <path d="M230.5 95.6 C 233 93.8, 235 97.2, 237.5 95 C 239 94, 240 94.8, 240.5 95.4" stroke="#fef3c7" stroke-width="1.3"/>
+  <circle cx="235.5" cy="102.8" r="1.8" fill="#eab308" stroke="none"/>
+  <ellipse cx="224" cy="99" rx="3.5" ry="8.2" fill="#e2e8f0"/>
+  </g>
+  <g stroke-width="1.3">
+    <path d="M26 52 C 26 47, 29 45, 34 45 L 104 45 C 109 45, 111 47, 111 52 L 111 61 C 111 65, 109 67, 104 67 L 52 67 L 46 75 L 45 67 L 34 67 C 29 67, 26 65, 26 61 Z" fill="var(--doodle-paper, transparent)"/>
+    <path d="M216 52 C 216 47, 219 45, 224 45 L 300 45 C 305 45, 307 47, 307 52 L 307 61 C 307 65, 305 67, 300 67 L 288 67 L 285 75 L 280 67 L 224 67 C 219 67, 216 65, 216 61 Z" fill="var(--doodle-paper, transparent)"/>
+  </g>
+  <g fill="currentColor" stroke="none" font-size="7" text-anchor="middle" style="font-family: inherit">
+    <text x="68.5" y="54.5">the 7 is running local</text>
+    <text x="68.5" y="63">on Saturday</text>
+    <text x="261.5" y="54.5">got it, I'll tell Keenan</text>
+    <text x="261.5" y="63">to leave early</text>
+  </g>
+  <g fill="currentColor" stroke="none" font-size="8.5" font-style="italic" text-anchor="middle" style="font-family: inherit">
+    <text x="48" y="141">my calendar</text>
+    <text x="160" y="141">nyctraincal (<a href="https://en.wikipedia.org/wiki/Tin-can_telephone"><tspan text-decoration="underline">tin-can phone</tspan></a>)</text>
+    <text x="279" y="141">my AI assistant</text>
+  </g>
+  <path d="M120 70 C 117 66, 111 68, 114 73 L 120 79 L 126 73 C 129 68, 123 66, 120 70 Z" fill="#ef4444" fill-opacity="0.8" stroke="#ef4444" stroke-width="1"/>
+  <path d="M198 58 C 196 55, 191 57, 193 61 L 198 66 L 203 61 C 205 57, 200 55, 198 58 Z" fill="#f472b6" fill-opacity="0.8" stroke="#f472b6" stroke-width="1"/>
+  <path d="M160 44 C 158.5 42, 155 43, 156.5 46 L 160 49.5 L 163.5 46 C 165 43, 161.5 42, 160 44 Z" fill="#ef4444" fill-opacity="0.6" stroke="#ef4444" stroke-width="1"/>
+</svg>
+<figcaption class="mt-2 text-center text-sm text-gray-500 dark:text-gray-400">How I imagine it.</figcaption>
+</figure>
+
 And it needs almost no infrastructure. There are no accounts, no database, no push service and no app store. Calendar apps already do the storing, syncing across devices and refreshing; the server only has to answer "what's planned for the A?" with a text file. Services like Google Calendar fetch subscriptions from their own servers on their own schedule, not from every phone, so the whole thing gets around 130 calendar requests a day.
 
 ## What shows up
