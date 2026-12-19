@@ -16,7 +16,7 @@ I used a reMarkable.
 </figure>
 
 1. Build your menu on your computer, or with AI if you want.
-2. Secret tip 1: use the [reMarkable MCP server](https://github.com/sammorrowdrums/remarkable-mcp), self-hosted, and tell Claude to put the menu on the tablet.
-3. Secret tip 2: have Claude put the recipes on the second page, so you can easily swipe over and check one if you forget how to make any of the drinks.
+2. Secret tip 1: self-host the [reMarkable MCP server](https://github.com/sammorrowdrums/remarkable-mcp), so you can tell your AI agent to put the menu on the tablet for you.
+3. Secret tip 2: have your agent put the recipes on the second page, so you can easily swipe over and check one if you forget how to make any of the drinks.
 
 4. Let folks initial their names next to what they want, have fun making drinks, and enjoy the party!
