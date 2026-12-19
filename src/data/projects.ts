@@ -29,25 +29,13 @@ export const projects: Project[] = [
     stack: ["Rust", "React", "Postgres"],
   },
   {
-    name: "NYC Train Cal",
+    name: "Skol",
     summary:
-      "Planned subway service changes as a calendar you can subscribe to, one per line.",
-    url: "https://nyctraincal.com",
-    urlLabel: "nyctraincal.com",
-    code: "https://github.com/thekeenant/nyctraincal.com",
-    article: "nyctraincal",
-    doodle: "nyctraincal",
-    stack: ["Rust"],
-  },
-  {
-    name: "Subway shelf sign",
-    summary:
-      "An LED board on my shelf that shows when the next trains leave my stop. Rust on an ESP32, in a 3D-printed case. The code is Matrix Hub.",
-    url: "https://github.com/thekeenant/matrix-hub",
-    urlLabel: "GitHub",
-    article: "matrix-hub",
-    doodle: "matrix-hub",
-    stack: ["Rust", "ESP32"],
+      "Split a restaurant bill. Scan the receipt, tap who had what, and send everyone a link with their exact share of tax and tip.",
+    url: "https://getskol.com",
+    urlLabel: "getskol.com",
+    doodle: "skol",
+    stack: ["Rust", "React", "Android"],
   },
   {
     name: "gedcheck",
@@ -60,13 +48,25 @@ export const projects: Project[] = [
     stack: ["Rust", "TypeScript"],
   },
   {
-    name: "Skol",
+    name: "Subway shelf sign",
     summary:
-      "Split a restaurant bill. Scan the receipt, tap who had what, and send everyone a link with their exact share of tax and tip.",
-    url: "https://getskol.com",
-    urlLabel: "getskol.com",
-    doodle: "skol",
-    stack: ["Rust", "React", "Android"],
+      "An LED board on my shelf that shows when the next trains leave my stop. Rust on an ESP32, in a 3D-printed case. The code is Matrix Hub.",
+    url: "https://github.com/thekeenant/matrix-hub",
+    urlLabel: "GitHub",
+    article: "matrix-hub",
+    doodle: "matrix-hub",
+    stack: ["Rust", "ESP32"],
+  },
+  {
+    name: "NYC Train Cal",
+    summary:
+      "Planned subway service changes as a calendar you can subscribe to, one per line.",
+    url: "https://nyctraincal.com",
+    urlLabel: "nyctraincal.com",
+    code: "https://github.com/thekeenant/nyctraincal.com",
+    article: "nyctraincal",
+    doodle: "nyctraincal",
+    stack: ["Rust"],
   },
   {
     name: "Kiln Labs",
