@@ -27,16 +27,6 @@ const retired = [
   ...["N", "Q", "R", "W"].map((name) => ({ name, color: "#fccc0a", text: "#1f2937", where: "from around K-Town" })),
 ];
 
-// What I'm working on this season. Update the date whenever this changes.
-const now = {
-  updated: "2026-12",
-  label: "December 2026",
-  items: [
-    'Rebuilding <a href="https://madgrades.com" class="underline underline-offset-4">Madgrades</a> with a new API and a new site, without changing what students rely on.',
-    'Tracing my family back four or five generations on every side, record by record, on <a href="https://riddarstoga.com" class="underline underline-offset-4">riddarstoga.com</a>.',
-    'Making short videos with the Kiln Labs tools.',
-  ],
-};
 
 const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
 ---
@@ -60,7 +50,7 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
       <div class="max-w-2xl">
         <h1 class="text-4xl sm:text-5xl font-bold tracking-tight mb-4">Hi, I'm Keenan.</h1>
         <p class="text-lg text-gray-600 dark:text-gray-400">
-          I'm a senior software engineer at YouTube in New York City, where I build the systems that review channels for monetization. On the side I spend a lot of time thinking about trains, and I build small, useful things, mostly in Rust<span class="inline-block align-[-0.3em] ml-1.5 w-9" role="img" aria-label="Ferris, the Rust crab" set:html={doodleFor("ferris")} />.
+          I'm a senior software engineer at YouTube in New York City, where I build the systems that review channels for monetization. On the side I spend a lot of time thinking about trains, and I build small, useful things, mostly in Rust<button type="button" id="ferris" class="tip inline-block align-[-0.3em] ml-1.5 w-9 cursor-pointer" data-tip="Press me" aria-label="Ferris, the Rust crab. Press to start a crab rave" set:html={doodleFor("ferris")} />.
         </p>
         <div class="flex flex-wrap items-center gap-2 mt-4 text-sm text-gray-600 dark:text-gray-400">
           <span>My lines:</span>
@@ -179,3 +169,7 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
     </section>
   </div>
 </BaseLayout>
+
+<script>
+  import "../scripts/crab-rave.ts";
+</script>
