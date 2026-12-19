@@ -196,7 +196,7 @@ When a calendar app asks for a line, the server fetches the alerts, keeps the on
 
 The trickier part was making events update instead of pile up. Calendar apps match events by ID, so each event's ID comes from the MTA's own alert ID. When the MTA edits an alert, the event in your calendar changes rather than a second copy appearing next to it. Each line's calendar is also cached for 30 seconds, so a lot of calendar apps refreshing at once doesn't turn into a lot of requests to the MTA.
 
-## Writing it with AI
+## Building it with AI
 
 I didn't write most of this by hand. Of the roughly 1,000 lines of Rust, most came from an AI model, first in December 2025 and again in April 2026. That was before the big jump in what these models could do later in the year, so it took a lot of back and forth: I would describe what the server should do, read what came back, and point out what was wrong. That only worked because I know Rust well enough to read it, and I think that part is easy to underestimate.
 

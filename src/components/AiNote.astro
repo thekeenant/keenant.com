@@ -1,6 +1,6 @@
 ---
 // Shown at the top of every article not marked handwritten: says it was
-// written with AI help and why, and links to the About page's note on AI.
+// written with AI help and why, and links to the home page's note on AI.
 // An article can give its own reason with an `aiNote:` frontmatter line.
 interface Props {
   reason?: string;
@@ -14,5 +14,5 @@ const {
   class="not-prose mb-8 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/60 px-4 py-3 text-sm text-gray-600 dark:text-gray-400"
 >
   I wrote this with the help of AI. {reason}
-  <a href="/articles/ai" class="underline hover:no-underline">More on how I use AI</a>.
+  <a href="/#on-ai" class="underline hover:no-underline">More on how I use AI</a>.
 </p>
