@@ -19,6 +19,71 @@ It's somewhere I already look. My calendar is on my phone and my laptop, and I c
 
 It's just as readable for software. iCalendar is a plain-text standard from the late 90s that every calendar app understands, and AI assistants can already read calendars through the connectors (MCP servers) they have for Google Calendar and friends. So anything that can see my calendar can see the service changes too, without me building an integration for it.
 
+And it needs almost no infrastructure. There are no accounts, no database, no push service and no app store. Calendar apps already do the storing, syncing across devices and refreshing; the server only has to answer "what's planned for the A?" with a text file. Services like Google Calendar fetch subscriptions from their own servers on their own schedule, not from every phone, so the whole thing gets around 130 calendar requests a day.
+
+## What shows up
+
+You pick a line on the site, get a URL, and add it to Google Calendar, Apple Calendar or Outlook. Each alert then shows up as an event for the time it's in effect. As I'm writing this, for example, the A train's calendar has an event overnight on January 1st:
+
+> **A: Planned - Stops Skipped**
+> In Manhattan, uptown 🔵 A local skips 72 St, 81 St-Museum of Natural History, 86 St, 96 St, 103 St, Cathedral Pkwy-110 St and 116 St. For service to these stations, take the 🔵 A to 125 St and transfer to a downtown 🔵 A…
+
+The title is the line and the type of change, and the description is the MTA's own text, so it says exactly what the station signs will say once you get there. Each line has its own calendar, so if you ride a few lines you subscribe to each of them.
+
+One caveat: your calendar app decides how often to refresh a subscription, and Google Calendar can take hours. The feed includes live delays too, but by the time Google picks one up it's usually over. Where this really helps is planned work, which the MTA posts days or weeks in advance.
+
+## How I use it
+
+These days I plan my weeks with an AI assistant that reads my calendar. Since the service changes are events in that same calendar, it sees them while we plan, and when one gets in the way of something I have planned, it points that out without me asking about trains. If my train isn't running on a weekend I'm supposed to go somewhere, for example, it tells me and asks if I want to move the plan two weeks out.
+
+<figure class="not-prose my-8">
+<svg viewBox="0 0 640 330" class="wk w-full max-w-xl mx-auto text-gray-800 dark:text-gray-200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A week in my calendar: the A train is suspended Saturday, the same day as a dinner, and my AI assistant offers to move the dinner two weeks later.">
+<style>.wk .plan{animation:wk-move 8s ease-in-out infinite}@keyframes wk-move{0%,42%{transform:translateY(0);opacity:1}62%,90%{transform:translateY(130px);opacity:1}95%{transform:translateY(130px);opacity:0}96%{transform:translateY(0);opacity:0}100%{transform:translateY(0);opacity:1}}.wk .ring{animation:wk-ring 8s ease-in-out infinite}@keyframes wk-ring{0%,6%{opacity:0}12%,40%{opacity:1}48%,100%{opacity:0}}.wk .bubble{animation:wk-bubble 8s ease-in-out infinite}@keyframes wk-bubble{0%,10%{opacity:0}16%,90%{opacity:1}96%,100%{opacity:0}}@media (prefers-reduced-motion:reduce){.wk .plan,.wk .ring,.wk .bubble{animation:none}.wk .ring{opacity:1}}</style>
+<text x="72" y="82" text-anchor="end" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.7">this</text><text x="72" y="98" text-anchor="end" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.7">week</text>
+<text x="118" y="32" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">M</text>
+<text x="194" y="32" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">T</text>
+<text x="270" y="32" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">W</text>
+<text x="346" y="32" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">T</text>
+<text x="422" y="32" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">F</text>
+<text x="498" y="32" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">S</text>
+<text x="574" y="32" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">S</text>
+<path d="M80 44 C 260 42, 430 45, 612 43 L 613 126 C 430 128, 260 125, 81 127 Z"/>
+<path d="M156 46 C 157 74, 155 100, 156 125" stroke-width="1" opacity="0.3"/>
+<path d="M232 46 C 233 74, 231 100, 232 125" stroke-width="1" opacity="0.3"/>
+<path d="M308 46 C 309 74, 307 100, 308 125" stroke-width="1" opacity="0.3"/>
+<path d="M384 46 C 385 74, 383 100, 384 125" stroke-width="1" opacity="0.3"/>
+<path d="M460 46 C 461 74, 459 100, 460 125" stroke-width="1" opacity="0.3"/>
+<path d="M536 46 C 537 74, 535 100, 536 125" stroke-width="1" opacity="0.3"/>
+<text x="72" y="212" text-anchor="end" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.7">two weeks</text><text x="72" y="228" text-anchor="end" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.7">later</text>
+<text x="118" y="162" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">M</text>
+<text x="194" y="162" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">T</text>
+<text x="270" y="162" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">W</text>
+<text x="346" y="162" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">T</text>
+<text x="422" y="162" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">F</text>
+<text x="498" y="162" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">S</text>
+<text x="574" y="162" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">S</text>
+<path d="M80 174 C 260 172, 430 175, 612 173 L 613 256 C 430 258, 260 255, 81 257 Z"/>
+<path d="M156 176 C 157 204, 155 230, 156 255" stroke-width="1" opacity="0.3"/>
+<path d="M232 176 C 233 204, 231 230, 232 255" stroke-width="1" opacity="0.3"/>
+<path d="M308 176 C 309 204, 307 230, 308 255" stroke-width="1" opacity="0.3"/>
+<path d="M384 176 C 385 204, 383 230, 384 255" stroke-width="1" opacity="0.3"/>
+<path d="M460 176 C 461 204, 459 230, 460 255" stroke-width="1" opacity="0.3"/>
+<path d="M536 176 C 537 204, 535 230, 536 255" stroke-width="1" opacity="0.3"/>
+<rect x="84" y="58" width="68" height="22" rx="6" fill="#00933c" stroke="none"/><text x="118.0" y="73.5" text-anchor="middle" font-size="12.5" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="#fff" stroke="none">gym</text>
+<rect x="236" y="92" width="68" height="22" rx="6" fill="#b933ad" stroke="none"/><text x="270.0" y="107.5" text-anchor="middle" font-size="12.5" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="#fff" stroke="none">call mom</text>
+<rect x="312" y="188" width="68" height="22" rx="6" fill="#00933c" stroke="none"/><text x="346.0" y="203.5" text-anchor="middle" font-size="12.5" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="#fff" stroke="none">gym</text>
+<rect x="160" y="222" width="68" height="22" rx="6" fill="#fccc0a" stroke="none"/><text x="194.0" y="237.5" text-anchor="middle" font-size="12.5" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="#1f2937" stroke="none">dentist</text>
+<rect x="464" y="94" width="144" height="22" rx="6" fill="#0039a6" stroke="none"/><text x="536.0" y="109.5" text-anchor="middle" font-size="12.5" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="#fff" stroke="none">A: no trains Sat–Sun</text>
+<path class="ring" d="M458 50 C 490 47, 520 48, 540 50 C 543 80, 542 105, 540 122 C 510 124, 485 123, 458 121 C 456 95, 457 70, 458 50 Z" stroke="#ef4444" stroke-width="2.5"/>
+<path d="M548 70 C 580 110, 580 160, 548 196" stroke-dasharray="4 5" stroke-width="1.6" opacity="0.6"/><path d="M548 196 l 9 -2 M 548 196 l 2 -9" stroke-width="1.6" opacity="0.6"/>
+<g class="plan"><rect x="464" y="58" width="72" height="22" rx="6" fill="#c2410c" stroke="none"/><text x="500.0" y="73.5" text-anchor="middle" font-size="12.5" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="#fff" stroke="none">dinner</text></g>
+<g class="bubble"><path d="M68 278 C 66 270, 72 266, 80 266 C 250 262, 470 264, 596 266 C 606 266, 610 272, 608 284 C 610 300, 604 306, 594 306 C 470 308, 250 307, 82 306 C 72 306, 66 300, 68 290 Z" fill="#d97757" fill-opacity="0.12" stroke-width="1.6"/><path d="M44 286 C 45 280, 46 278, 52 277 C 46 276, 45 274, 44 268 C 43 274, 42 276, 36 277 C 42 278, 43 280, 44 286 Z" fill="#d97757" stroke="#d97757" stroke-width="1.4"/><text x="338" y="291" text-anchor="middle" font-size="14" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none">Your train isn&#x2019;t running Saturday. Move dinner two weeks out?</text></g>
+</svg>
+<figcaption class="text-center text-sm text-gray-500 dark:text-gray-400 mt-2">My assistant sees the service change next to my plans and offers to move them.</figcaption>
+</figure>
+
+That wasn't really the plan when I built it. I made the calendar for myself to look at, and while AI assistants that could read a calendar existed back then, hardly anyone used them that way. The one I had, OpenClaw, which I ran myself, only answered when I asked it something; it didn't look over my week and bring things up on its own, which is the part that makes this useful now.
+
 <figure class="not-prose my-8">
 <svg viewBox="16 38 300 110" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full max-w-xl mx-auto text-gray-800 dark:text-gray-200" role="img" aria-label="My calendar and my AI assistant, drawn as a smiling calendar and a chat bubble talking happily with its eyes closed, each holding a red and white soup can. The cans and string are labelled nyctraincal, the tin-can phone, with a little G train on the string. The calendar says the 7 is running local on Saturday, and the assistant answers: got it, I will tell Keenan to leave early.">
   <path d="M33 92 C 33 104, 34 114, 34 124 L 64 123 C 64 113, 63 103, 63 91 Z" fill="var(--doodle-paper, transparent)"/>
@@ -86,108 +151,6 @@ It's just as readable for software. iCalendar is a plain-text standard from the 
 </svg>
 <figcaption class="mt-2 text-center text-sm text-gray-500 dark:text-gray-400">How I imagine it.</figcaption>
 </figure>
-
-And it needs almost no infrastructure. There are no accounts, no database, no push service and no app store. Calendar apps already do the storing, syncing across devices and refreshing; the server only has to answer "what's planned for the A?" with a text file. Services like Google Calendar fetch subscriptions from their own servers on their own schedule, not from every phone, so the whole thing gets around 130 calendar requests a day.
-
-## What shows up
-
-You pick a line on the site, get a URL, and add it to Google Calendar, Apple Calendar or Outlook. Each alert then shows up as an event for the time it's in effect. As I'm writing this, for example, the A train's calendar has an event overnight on January 1st:
-
-> **A: Planned - Stops Skipped**
-> In Manhattan, uptown 🔵 A local skips 72 St, 81 St-Museum of Natural History, 86 St, 96 St, 103 St, Cathedral Pkwy-110 St and 116 St. For service to these stations, take the 🔵 A to 125 St and transfer to a downtown 🔵 A…
-
-The title is the line and the type of change, and the description is the MTA's own text, so it says exactly what the station signs will say once you get there. Each line has its own calendar, so if you ride a few lines you subscribe to each of them.
-
-One caveat: your calendar app decides how often to refresh a subscription, and Google Calendar can take hours. The feed includes live delays too, but by the time Google picks one up it's usually over. Where this really helps is planned work, which the MTA posts days or weeks in advance.
-
-## How I use it
-
-These days I plan my weeks with an AI assistant that reads my calendar. Since the service changes are events in that same calendar, it sees them while we plan, and when one gets in the way of something I have planned, it points that out without me asking about trains. If my train isn't running on a weekend I'm supposed to go somewhere, for example, it tells me and asks if I want to move the plan two weeks out.
-
-<figure class="not-prose my-8">
-<svg viewBox="0 0 640 330" class="wk w-full max-w-xl mx-auto text-gray-800 dark:text-gray-200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A week in my calendar: the A train is suspended Saturday, the same day as a dinner, and my AI assistant offers to move the dinner two weeks later.">
-<style>.wk .plan{animation:wk-move 8s ease-in-out infinite}@keyframes wk-move{0%,42%{transform:translateY(0);opacity:1}62%,90%{transform:translateY(130px);opacity:1}95%{transform:translateY(130px);opacity:0}96%{transform:translateY(0);opacity:0}100%{transform:translateY(0);opacity:1}}.wk .ring{animation:wk-ring 8s ease-in-out infinite}@keyframes wk-ring{0%,6%{opacity:0}12%,40%{opacity:1}48%,100%{opacity:0}}.wk .bubble{animation:wk-bubble 8s ease-in-out infinite}@keyframes wk-bubble{0%,10%{opacity:0}16%,90%{opacity:1}96%,100%{opacity:0}}@media (prefers-reduced-motion:reduce){.wk .plan,.wk .ring,.wk .bubble{animation:none}.wk .ring{opacity:1}}</style>
-<text x="72" y="82" text-anchor="end" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.7">this</text><text x="72" y="98" text-anchor="end" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.7">week</text>
-<text x="118" y="32" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">M</text>
-<text x="194" y="32" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">T</text>
-<text x="270" y="32" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">W</text>
-<text x="346" y="32" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">T</text>
-<text x="422" y="32" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">F</text>
-<text x="498" y="32" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">S</text>
-<text x="574" y="32" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">S</text>
-<path d="M80 44 C 260 42, 430 45, 612 43 L 613 126 C 430 128, 260 125, 81 127 Z"/>
-<path d="M156 46 C 157 74, 155 100, 156 125" stroke-width="1" opacity="0.3"/>
-<path d="M232 46 C 233 74, 231 100, 232 125" stroke-width="1" opacity="0.3"/>
-<path d="M308 46 C 309 74, 307 100, 308 125" stroke-width="1" opacity="0.3"/>
-<path d="M384 46 C 385 74, 383 100, 384 125" stroke-width="1" opacity="0.3"/>
-<path d="M460 46 C 461 74, 459 100, 460 125" stroke-width="1" opacity="0.3"/>
-<path d="M536 46 C 537 74, 535 100, 536 125" stroke-width="1" opacity="0.3"/>
-<text x="72" y="212" text-anchor="end" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.7">two weeks</text><text x="72" y="228" text-anchor="end" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.7">later</text>
-<text x="118" y="162" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">M</text>
-<text x="194" y="162" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">T</text>
-<text x="270" y="162" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">W</text>
-<text x="346" y="162" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">T</text>
-<text x="422" y="162" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">F</text>
-<text x="498" y="162" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">S</text>
-<text x="574" y="162" text-anchor="middle" font-size="12" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none" opacity="0.6">S</text>
-<path d="M80 174 C 260 172, 430 175, 612 173 L 613 256 C 430 258, 260 255, 81 257 Z"/>
-<path d="M156 176 C 157 204, 155 230, 156 255" stroke-width="1" opacity="0.3"/>
-<path d="M232 176 C 233 204, 231 230, 232 255" stroke-width="1" opacity="0.3"/>
-<path d="M308 176 C 309 204, 307 230, 308 255" stroke-width="1" opacity="0.3"/>
-<path d="M384 176 C 385 204, 383 230, 384 255" stroke-width="1" opacity="0.3"/>
-<path d="M460 176 C 461 204, 459 230, 460 255" stroke-width="1" opacity="0.3"/>
-<path d="M536 176 C 537 204, 535 230, 536 255" stroke-width="1" opacity="0.3"/>
-<rect x="84" y="58" width="68" height="22" rx="6" fill="#00933c" stroke="none"/><text x="118.0" y="73.5" text-anchor="middle" font-size="12.5" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="#fff" stroke="none">gym</text>
-<rect x="236" y="92" width="68" height="22" rx="6" fill="#b933ad" stroke="none"/><text x="270.0" y="107.5" text-anchor="middle" font-size="12.5" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="#fff" stroke="none">call mom</text>
-<rect x="312" y="188" width="68" height="22" rx="6" fill="#00933c" stroke="none"/><text x="346.0" y="203.5" text-anchor="middle" font-size="12.5" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="#fff" stroke="none">gym</text>
-<rect x="160" y="222" width="68" height="22" rx="6" fill="#fccc0a" stroke="none"/><text x="194.0" y="237.5" text-anchor="middle" font-size="12.5" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="#1f2937" stroke="none">dentist</text>
-<rect x="464" y="94" width="144" height="22" rx="6" fill="#0039a6" stroke="none"/><text x="536.0" y="109.5" text-anchor="middle" font-size="12.5" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="#fff" stroke="none">A: no trains Sat–Sun</text>
-<path class="ring" d="M458 50 C 490 47, 520 48, 540 50 C 543 80, 542 105, 540 122 C 510 124, 485 123, 458 121 C 456 95, 457 70, 458 50 Z" stroke="#ef4444" stroke-width="2.5"/>
-<path d="M548 70 C 580 110, 580 160, 548 196" stroke-dasharray="4 5" stroke-width="1.6" opacity="0.6"/><path d="M548 196 l 9 -2 M 548 196 l 2 -9" stroke-width="1.6" opacity="0.6"/>
-<g class="plan"><rect x="464" y="58" width="72" height="22" rx="6" fill="#c2410c" stroke="none"/><text x="500.0" y="73.5" text-anchor="middle" font-size="12.5" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="#fff" stroke="none">dinner</text></g>
-<g class="bubble"><path d="M68 278 C 66 270, 72 266, 80 266 C 250 262, 470 264, 596 266 C 606 266, 610 272, 608 284 C 610 300, 604 306, 594 306 C 470 308, 250 307, 82 306 C 72 306, 66 300, 68 290 Z" fill="#d97757" fill-opacity="0.12" stroke-width="1.6"/><path d="M44 286 C 45 280, 46 278, 52 277 C 46 276, 45 274, 44 268 C 43 274, 42 276, 36 277 C 42 278, 43 280, 44 286 Z" fill="#d97757" stroke="#d97757" stroke-width="1.4"/><text x="338" y="291" text-anchor="middle" font-size="14" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none">Your train isn&#x2019;t running Saturday. Move dinner two weeks out?</text></g>
-</svg>
-<figcaption class="text-center text-sm text-gray-500 dark:text-gray-400 mt-2">My assistant sees the service change next to my plans and offers to move them.</figcaption>
-</figure>
-
-That wasn't really the plan when I built it. I made the calendar for myself to look at, and while AI assistants that could read a calendar existed back then, hardly anyone used them that way. The one I had, OpenClaw, which I ran myself, only answered when I asked it something; it didn't look over my week and bring things up on its own, which is the part that makes this useful now.
-
-<figure class="not-prose my-8">
-<svg viewBox="0 52 640 260" class="w-full max-w-xl mx-auto text-gray-800 dark:text-gray-200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Doodle: my calendar shaking hands with my AI assistant">
-  <!-- calendar -->
-  <path d="M93 80 C 140 78, 190 79, 234 78 L 235 104 C 190 106, 140 104, 93 106 Z" fill="#ef4444" opacity="0.85" stroke="none"/>
-  <path d="M92 80 C 91 140, 93 190, 94 232 L 236 230 C 238 180, 236 128, 234 78 Z"/>
-  <path d="M93 106 C 140 104, 190 106, 235 104"/>
-  <path d="M122 66 L 123 92 M 206 64 L 205 90"/>
-  <g stroke-width="6">
-    <path d="M110 128 l 14 0" stroke="#fccc0a"/><path d="M132 128 l 14 0" stroke="#00933c"/><path d="M154 128 l 14 0" stroke="#b933ad"/><path d="M176 128 l 14 0" stroke="#ee352e"/><path d="M198 128 l 14 0" stroke="#ff6319"/>
-    <path d="M110 152 l 14 0" stroke="#00933c"/><path d="M132 152 l 14 0" stroke="#0039a6"/><path d="M154 152 l 14 0" stroke="#fccc0a"/><path d="M176 152 l 14 0" stroke="#a7a9ac"/><path d="M198 152 l 14 0" stroke="#6cbe45"/>
-    <path d="M110 176 l 14 0" stroke="#b933ad"/><path d="M132 176 l 14 0" stroke="#ff6319"/><path d="M154 176 l 14 0" stroke="#ee352e"/>
-  </g>
-  <circle cx="206" cy="204" r="13" fill="#0039a6" stroke="none"/>
-  <text x="206" y="210" text-anchor="middle" font-size="15" font-weight="700" font-family="Helvetica, Arial, sans-serif" fill="#fff" stroke="none">A</text>
-  <!-- calendar: stick arm and legs -->
-  <path d="M236 172 L 318 196"/>
-  <path d="M92 172 L 58 212"/>
-  <path d="M140 231 L 130 262 M 190 230 L 200 262"/>
-  <!-- assistant -->
-  <path d="M420 92 C 470 74, 540 86, 548 140 C 556 196, 520 236, 466 234 C 412 232, 386 196, 388 152 C 390 120, 400 100, 420 92 Z" fill="#d97757" opacity="0.18" stroke="none"/>
-  <path d="M420 92 C 470 74, 540 86, 548 140 C 556 196, 520 236, 466 234 C 412 232, 386 196, 388 152 C 390 120, 400 100, 420 92 Z"/>
-  <path d="M468 128 C 470 148, 474 154, 494 158 C 474 162, 470 168, 468 188 C 466 168, 462 162, 442 158 C 462 154, 466 148, 468 128 Z" fill="#d97757" stroke="#d97757" stroke-width="1.8"/>
-  <!-- assistant: stick arm and legs -->
-  <path d="M394 172 L 318 196"/>
-  <path d="M548 172 L 582 212"/>
-  <path d="M448 232 L 438 262 M 488 232 L 498 262"/>
-  <!-- hands meet; a small sketched heart above them -->
-  <circle cx="318" cy="196" r="3.5" fill="currentColor" stroke="none"/>
-  <path d="M318 160 C 312 154, 300 147, 300 137 C 300 129, 308 125, 314 129 C 316 130, 318 133, 318 133 C 318 133, 320 130, 322 129 C 328 125, 336 129, 336 137 C 336 147, 324 154, 318 160 Z" fill="#f43f5e" stroke="#e11d48" stroke-width="2"/>
-  <!-- labels -->
-  <text x="165" y="292" text-anchor="middle" font-size="16" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none">my calendar + nyctraincal</text>
-  <text x="468" y="292" text-anchor="middle" font-size="16" font-family="'Comic Sans MS', 'Comic Neue', sans-serif" fill="currentColor" stroke="none">my AI assistant</text>
-</svg>
-<figcaption class="text-center text-sm text-gray-500 dark:text-gray-400 mt-2">Once the alerts live in my calendar, other tools can pick them up.</figcaption>
-</figure>
-
 
 ## How it works
 
