@@ -5,9 +5,11 @@ interface Props {
   canonical?: string;
   image?: string;
   type?: string;
+  /** Skip the Markdown prose wrapper, for pages that style themselves. */
+  bare?: boolean;
 }
 
-const { title, description, canonical, image, type } = Astro.props;
+const { title, description, canonical, image, type, bare } = Astro.props;
 // Absolute site URL for og:image (link previews need a full URL).
 const site = Astro.site ?? Astro.url;
 
@@ -187,9 +189,13 @@ import "../styles/global.css";
 
     <main id="content" class="max-w-4xl mx-auto px-4 py-8">
       <!-- Default prose wrapper so Markdown pages (about, etc.) are styled like articles -->
-      <div class="prose prose-lg dark:prose-invert max-w-none">
+      {bare ? (
         <slot />
-      </div>
+      ) : (
+        <div class="prose prose-lg dark:prose-invert max-w-none">
+          <slot />
+        </div>
+      )}
     </main>
 
     <footer
