@@ -29,6 +29,14 @@ const retired = [
   ...["N", "Q", "R", "W"].map((name) => ({ name, color: "#fccc0a", text: "#1f2937", where: "from around Koreatown" })),
 ];
 
+// Employment, newest first, from my resume. Titles, places and years only.
+const jobs = [
+  { role: "Senior Software Engineer", place: "YouTube, New York", when: "2024 to now", note: "Tech lead for the systems that review channels for monetization and enforce policy." },
+  { role: "Software Engineer", place: "YouTube, Mountain View and New York", when: "2019 to 2024", note: "Monetization onboarding, channel review and duplicate-content detection." },
+  { role: "Software Engineer Intern", place: "PerBlue Entertainment, Madison", when: "2018" },
+  { role: "Software Engineer Intern", place: "JRiver, Minneapolis", when: "Summers 2015 to 2017" },
+];
+
 const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
 ---
 
@@ -161,6 +169,25 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
           ))}
         </ul>
       )}
+    </section>
+
+    <section id="work" aria-labelledby="work-heading" class="mt-16 scroll-mt-6 max-w-2xl">
+      <h2 id="work-heading" class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-2">Work</h2>
+      <ul class="divide-y divide-gray-200 dark:divide-gray-800">
+        {jobs.map((j) => (
+          <li class="py-4 flex items-baseline justify-between gap-6">
+            <div class="min-w-0">
+              <h3 class="text-lg font-semibold">{j.role}</h3>
+              <p class="text-gray-600 dark:text-gray-400">{j.place}</p>
+              {j.note && <p class="text-sm text-gray-500 mt-1">{j.note}</p>}
+            </div>
+            <span class="shrink-0 text-right text-sm text-gray-500 tabular-nums">{j.when}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-4 text-gray-700 dark:text-gray-300">
+        <span class="font-semibold">B.S. in Computer Science</span>, University of Wisconsin–Madison, 2015 to 2018. That's where Madgrades started.
+      </p>
     </section>
 
     <section id="into" aria-labelledby="into-heading" class="mt-16 scroll-mt-6">
