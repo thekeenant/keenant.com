@@ -691,9 +691,9 @@ a[id^="user-content-fnref-"]:target {
 .crab-player {
   position: fixed;
   right: 1rem;
-  bottom: 1rem;
-  z-index: 60;
-  width: min(320px, calc(100vw - 2rem));
+  bottom: 2.9rem;
+  z-index: 40;
+  width: min(280px, calc(100vw - 2rem));
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -705,13 +705,32 @@ a[id^="user-content-fnref-"]:target {
   border-radius: 0.5rem;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
 }
-.crab-player button {
-  align-self: flex-end;
-  padding: 0.4rem 0.8rem;
-  border-radius: 0.4rem;
+.crab-stop {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
   background: #f74c00;
   color: #fff;
+  font-size: 0.75rem;
   font-weight: 600;
+  line-height: 1.4;
+}
+/* On a phone, a small player so it doesn't cover the rave. */
+/* On a phone: a small see-through thumbnail up top, clear of the stage; tap it to see it. */
+@media (max-width: 640px) {
+  .crab-player {
+    width: 132px;
+    top: 4.25rem;
+    right: 0.5rem;
+    bottom: auto;
+    opacity: 0.55;
+    transition: opacity 0.2s;
+  }
+  .crab-player:hover, .crab-player:focus-within { opacity: 1; }
+  .crab-stop { top: calc(4.5rem + 75px); right: 0.5rem; bottom: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .crab-dancing, #crab-rave, #crab-rave .crab, #crab-rave .crab-bob,
@@ -746,9 +765,22 @@ html.crab-raving, html.crab-raving body { overflow-x: hidden; }
   85% { rotate: -2deg; }
   100% { rotate: 0deg; }
 }
-#crab-rave .crab.walk-in svg { animation: crab-settle 0.7s ease-out var(--enter-time, 3s) backwards; }
+#crab-rave .crab.walk-in svg {
+  animation:
+    crab-waddle 0.14s ease-in-out var(--waddles, 8) alternate,
+    crab-settle 0.7s ease-out var(--enter-time, 1.2s) backwards;
+}
 #crab-rave .crab.settled svg { animation: crab-settle 0.7s ease-out; }
-#crab-rave .crab.leaving { opacity: 0; transition: opacity 0.6s ease-out; }
+/* Crabs come and go by waddling: quick and sideways, wobbling side to side as they go. */
+@keyframes crab-waddle {
+  from { rotate: -11deg; }
+  to { rotate: 11deg; }
+}
+@keyframes crab-walk-out {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--exit, 600px)); }
+}
+#crab-rave .crab.leaving svg { animation: crab-waddle 0.14s ease-in-out infinite alternate; }
 #crab-rave .crab.flying { animation: none; }
 #crab-rave .crab.flying .crab-bob { animation: crab-held 0.2s ease-in-out infinite alternate; }
 /* The stage draws over the crowd; the backup dancers join at the drop, after the lead walks on. */
@@ -769,3 +801,7 @@ html.crab-raving, html.crab-raving body { overflow-x: hidden; }
 [data-crab-phase="hold"] #crab-rave .crab-stage .crab-lead { animation-duration: 1s; animation-delay: 0s; }
 /* A crab you drop or toss stays where it lands and dances on that spot. */
 #crab-rave .crab.settled { animation: none; }
+/* The spotlight reaches up above the stage: off until a drop, then on with the lasers. */
+.crab-spotlight { visibility: hidden; }
+[data-crab-phase="drop"] .crab-spotlight { visibility: visible; }
+#crab-rave .crab.leaving[data-dance] { animation: crab-walk-out 0.9s ease-in forwards; pointer-events: none; }

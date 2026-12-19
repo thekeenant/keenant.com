@@ -80,7 +80,7 @@ function dressUp(crab: HTMLElement): void {
 const MOVES = ["move-wave", "move-clap", "move-side", "move-pump"] as const;
 
 /** One crab at a random spot, with its own size, tilt, scuttle and timing. */
-function makeCrab(walkIn: boolean): HTMLElement {
+function makeCrab(rush: boolean): HTMLElement {
   const size = between(48, 130);
   const crab = document.createElement("div");
   crab.className = "crab";
@@ -105,15 +105,15 @@ function makeCrab(walkIn: boolean): HTMLElement {
   crab.style.setProperty("--tilt", `${between(-12, 12)}deg`);
   dressUp(crab);
   crab.classList.add(pick(MOVES));
-  if (walkIn) {
-    // Walk in sideways from the nearer edge of the screen.
-    const px = (x / 100) * window.innerWidth;
-    crab.style.left = `${px - size / 2}px`;
-    const fromLeft = px < window.innerWidth / 2;
-    crab.style.setProperty("--enter", `${fromLeft ? -(px + size) : window.innerWidth - px + size}px`);
-    crab.style.setProperty("--enter-time", `${between(2.5, 4.5)}s`);
-    crab.classList.add("walk-in");
-  }
+  // Every crab waddles in quickly, sideways, from the nearer edge of the screen; faster at a drop.
+  const px = (x / 100) * window.innerWidth;
+  crab.style.left = `${px - size / 2}px`;
+  const fromLeft = px < window.innerWidth / 2;
+  crab.style.setProperty("--enter", `${fromLeft ? -(px + size) : window.innerWidth - px + size}px`);
+  const enter = rush ? between(0.6, 1) : between(1, 1.6);
+  crab.style.setProperty("--enter-time", `${enter}s`);
+  crab.style.setProperty("--waddles", `${Math.round(enter / 0.14)}`);
+  crab.classList.add("walk-in");
   const bob = document.createElement("div");
   bob.className = "crab-bob";
   bob.innerHTML = RAVE_CRAB;
@@ -451,9 +451,12 @@ function startRave(ferris: HTMLButtonElement): void {
   const slot = document.createElement("div");
   const stop = document.createElement("button");
   stop.type = "button";
-  stop.textContent = "Stop the crab rave";
-  playerBox.append(slot, stop);
-  document.body.append(layer, playerBox);
+  stop.className = "crab-stop";
+  stop.textContent = "✕ Stop";
+  stop.setAttribute("aria-label", "Stop the crab rave");
+  // The video sits behind the rave; the stop button stays on top of everything.
+  playerBox.append(slot);
+  document.body.append(playerBox, layer, stop);
 
   let player: YTPlayer | undefined;
   let stopped = false;
@@ -509,12 +512,12 @@ function startRave(ferris: HTMLButtonElement): void {
       }
       ferrisDances(phase === "drop");
     }
-    const here = layer.querySelectorAll(".crab:not(.crab-stage .crab):not(.leaving)");
+    const here = layer.querySelectorAll<HTMLElement>(".crab:not(.crab-stage .crab):not(.leaving)");
     if (here.length < crabs) {
       // Arrive on the half beat: a trickle while it builds, a flood at the drop.
       const add = phase === "drop" ? 3 : 1;
       for (let i = 0; i < Math.min(add, crabs - here.length); i += 1) {
-        const crab = makeCrab(phase !== "drop");
+        const crab = makeCrab(phase === "drop");
         crab.dataset["dance"] = phase;
         layer.append(crab);
       }
@@ -523,8 +526,13 @@ function startRave(ferris: HTMLButtonElement): void {
       for (let i = crabs; i < here.length; i += 1) {
         const crab = here[i];
         if (!crab || crab.classList.contains("leaving")) continue;
+        // Waddle off the nearer edge.
+        const box = crab.getBoundingClientRect();
+        const toLeft = box.left + box.width / 2 < window.innerWidth / 2;
+        crab.style.setProperty("--exit", `${toLeft ? -(box.right + 20) : window.innerWidth - box.left + 20}px`);
+        crab.classList.remove("walk-in", "settled", "hop");
         crab.classList.add("leaving");
-        window.setTimeout(() => crab.remove(), 700);
+        window.setTimeout(() => crab.remove(), 1000);
       }
     }
   }, (BEAT_S * 1000) / 2);
@@ -535,6 +543,7 @@ function startRave(ferris: HTMLButtonElement): void {
     player?.destroy();
     layer.remove();
     playerBox.remove();
+    stop.remove();
     ferris.classList.remove("crab-dancing");
     delete ferris.dataset["dance"];
     ferris.innerHTML = ferrisDoodle;
