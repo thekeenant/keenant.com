@@ -88,15 +88,15 @@ import "../styles/global.css";
 
     <nav class="border-b border-gray-200 dark:border-gray-800">
       <div
-        class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center gap-4"
+        class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center gap-2 sm:gap-4"
       >
         <a
           href="/"
-          class="text-xl font-bold hover:text-gray-600 dark:hover:text-gray-400"
+          class="text-lg sm:text-xl font-bold hover:text-gray-600 dark:hover:text-gray-400"
         >
           keenant.com
         </a>
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2.5 sm:gap-4">
           <a href="/articles" class={navLink("writing")} aria-current={section === "writing" ? "page" : undefined}>
             writing
           </a>
@@ -106,7 +106,7 @@ import "../styles/global.css";
           <button
             id="search-toggle"
             aria-expanded="false"
-            class="p-2 rounded-lg bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700"
+            class="p-1.5 sm:p-2 rounded-lg bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700"
             aria-label="Toggle search"
           >
             <svg
@@ -124,7 +124,7 @@ import "../styles/global.css";
           </button>
           <button
             id="theme-toggle"
-            class="p-2 rounded-lg bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700"
+            class="p-1.5 sm:p-2 rounded-lg bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700"
             aria-label="Toggle theme"
           >
             <svg
