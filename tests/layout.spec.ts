@@ -60,7 +60,6 @@ for (const size of [...phones, desktop]) {
         }
         await expect(page).toHaveScreenshot(`home-first-screen-${size.name}-${theme}.png`, {
           fullPage: false,
-          maxDiffPixelRatio: 0.001,
         });
       });
     });
