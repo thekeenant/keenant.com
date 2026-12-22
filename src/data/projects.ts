@@ -20,7 +20,7 @@ export const projects: Project[] = [
   {
     name: "Madgrades",
     summary:
-      "Grade distributions for every UW–Madison course and instructor, back to 1996. About 30,000 students a month, 30 million searches since 2018.",
+      "Grade distributions for every UW–Madison course and instructor, back to 1996. Used by about 30,000 students a month, with 30 million searches in total since 2018.",
     url: "https://madgrades.com",
     urlLabel: "madgrades.com",
     code: "https://github.com/Madgrades",

@@ -59,7 +59,7 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
           I'm a senior software engineer at YouTube in New York City, where I build the systems that review channels for monetization. On the side I spend a lot of time thinking about trains, and I build small, useful things, mostly in Rust<button type="button" id="ferris" class="tip inline-block align-[-0.3em] ml-1.5 w-9 cursor-pointer" data-tip="Press me" aria-label="Ferris, the Rust crab. Press to start a crab rave" set:html={doodleFor("ferris")} />.
         </p>
         <div class="flex flex-wrap items-center gap-2 mt-4 text-sm text-gray-600 dark:text-gray-400">
-          <span>My lines:</span>
+          <span>My trains:</span>
           {lines.map((l) => (
             <span class="tip inline-flex items-center justify-center w-7 h-7 rounded-full font-bold text-sm" style={`background:${l.color};color:${l.text}`} data-tip={`${l.name} train, near home, by Long Island City`} tabindex="0" aria-label={`${l.name} train, near home, by Long Island City`}>{l.name}</span>
           ))}
@@ -71,9 +71,9 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
           <span class="tip inline-flex cursor-help" tabindex="0" role="img" aria-label="Red 2007 Kia Spectra, from high school and some college in Minnesota" data-tip="Red 2007 Kia Spectra, from high school and some college in Minnesota"><svg viewBox="0 0 44 22" class="w-11 h-6 opacity-60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15 C 2 12, 3 11, 7 10.5 L 12 6.5 C 14 5.2, 24 5.2, 27 6.5 L 31 10 L 39 10.5 C 41.5 11, 42 12.5, 42 15 Z" fill="#dc2626"/><path d="M13.5 7.5 L 11 10.5 L 30 10.5 L 26.5 7.5 Z" fill="#9ca3af" stroke="none" opacity="0.7"/><path d="M20.5 7 V 10.5" stroke="#dc2626"/><circle cx="11" cy="15.5" r="3.3" fill="#111"/><circle cx="34" cy="15.5" r="3.3" fill="#111"/><circle cx="11" cy="15.5" r="1.2" fill="#9ca3af" stroke="none"/><circle cx="34" cy="15.5" r="1.2" fill="#9ca3af" stroke="none"/></svg></span>
         </div>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-3 mt-6 text-sm font-medium">
-          <a href="mailto:keenan@keenant.com" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">keenan@keenant.com</a>
-          <a href="https://github.com/thekeenant" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">GitHub</a>
-          <a href="https://www.linkedin.com/in/thekeenant/" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">LinkedIn</a>
+          <a href="mailto:keenan@keenant.com" class="inline-flex items-center gap-1.5 hover:text-gray-600 dark:hover:text-gray-400"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="underline underline-offset-4">keenan@keenant.com</span></a>
+          <a href="https://github.com/thekeenant" class="inline-flex items-center gap-1.5 hover:text-gray-600 dark:hover:text-gray-400"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span class="underline underline-offset-4">GitHub</span></a>
+          <a href="https://www.linkedin.com/in/thekeenant/" class="inline-flex items-center gap-1.5 hover:text-gray-600 dark:hover:text-gray-400"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg><span class="underline underline-offset-4">LinkedIn</span></a>
         </div>
       </div>
     </section>
@@ -147,6 +147,8 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
         <li>Building random projects, like the ones above, with a 3D printer for the bits I can't buy</li>
         <li><s>Sour Patch Kids</s> <a href="https://www.traderjoes.com/home/products/pdp/super-sour-scandinavian-swimmers-065556" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">Scandinavian Swimmers</a></li>
         <li>Collecting domains, a few too many: <a href="/domains" class="underline underline-offset-4 hover:text-gray-600 dark:hover:text-gray-400">some are for sale</a></li>
+        <li>Minecraft</li>
+        <li>P(doom)</li>
       </ul>
     </section>
 

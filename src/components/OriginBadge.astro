@@ -11,10 +11,10 @@ const label = handwritten ? "handwritten" : "AI-assisted";
 const icon = handwritten ? "✍️" : "🤖";
 // The searchable tag (see articles.json), so clicking it works like any other tag.
 const tag = handwritten ? "handwritten" : "ai-assisted";
-const title = handwritten ? "Written by me, without AI" : "Written by me with the help of AI";
+const title = handwritten ? "Written by me, without AI" : "Drafted with AI, reviewed by me";
 const colors = handwritten
-  ? "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200"
-  : "bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-200";
+  ? "bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-200"
+  : "bg-yellow-50 text-yellow-800 ring-1 ring-inset ring-yellow-200 dark:bg-yellow-500/10 dark:text-yellow-200/90 dark:ring-yellow-500/20";
 const classes = `inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium no-underline ${colors}`;
 ---
 
