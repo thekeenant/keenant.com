@@ -11,10 +11,16 @@ which lists them for sale. Its `wrangler.jsonc` says how to add a domain.
 ## Screenshot tests
 
 `tests/screens.spec.ts` takes full-page Playwright screenshots of the home
-page, `/articles/` and one article, in light and dark themes, at phone
+page, `/articles/`, `/docs/` and one article, in light and dark themes, at phone
 (390x844) and desktop (1440x900) widths. The baselines live in
 `tests/__screenshots__/`. The deploy workflow runs them first, and a
 failing snapshot stops the deploy.
+
+`tests/layout.spec.ts` covers what full-page shots miss:
+
+- the home page's first screen (no scrolling) at two phone sizes and desktop,
+  with a check that the contact links and the down arrow fit on a phone;
+- that no page scrolls sideways, at widths from 320px to 1440px.
 
 Fonts render differently on different machines, so the tests always run in
 the official Playwright Docker image (the same one CI uses). You need Docker.

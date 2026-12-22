@@ -93,8 +93,9 @@ import "../styles/global.css";
         <a
           href="/"
           class="text-lg sm:text-xl font-bold hover:text-gray-600 dark:hover:text-gray-400"
+          aria-label="keenant.com"
         >
-          keenant.com
+          keenant<span class="max-[359px]:hidden">.com</span>
         </a>
         <div class="flex items-center gap-2.5 sm:gap-4">
           <a href="/articles" class={navLink("writing")} aria-current={section === "writing" ? "page" : undefined}>

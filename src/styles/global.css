@@ -339,10 +339,11 @@ a[id^="user-content-fnref-"]:target {
 .tip:focus { outline: none; }
 .tip:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .tip::after { transition: none; } }
-/* On phones a badge near the right edge would push its label (even hidden)
-   past the screen and let the page scroll sideways. There the label sits
-   above the whole row instead, centred on it, and never wider than the row. */
-@media (max-width: 639px) {
+/* Below desktop widths a badge near the right edge would push its label
+   (even hidden) past the screen and let the page scroll sideways. There the
+   label sits above the whole row instead, centred on it, and never wider
+   than the row. */
+@media (max-width: 1023px) {
   .tip-row { position: relative; }
   .tip-row .tip { position: static; }
   .tip-row .tip::after { max-width: 100%; }
