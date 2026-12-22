@@ -12,6 +12,8 @@ const articles = defineCollection({
     doodle: z.string().optional(),
     /** Written by me without AI: shows "handwritten" instead of "AI-assisted" (see the home page's note on AI). */
     handwritten: z.boolean().optional(),
+    /** Docs only: when I last read the doc through and stood behind it. Defaults to `date`. */
+    reviewed: z.coerce.date().optional(),
     /** Optional reason shown after "I wrote this with the help of AI." on non-handwritten articles. */
     aiNote: z.string().optional(),
     tags: z

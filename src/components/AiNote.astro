@@ -6,13 +6,17 @@ interface Props {
   reason?: string;
 }
 const {
-  reason = "It's a write-up of how the project works, not a creative piece, so if AI-assisted writing isn't for you, feel free to skip it.",
+  reason = "I've reviewed it closely, but if AI writing isn't your thing, stop here. The robots won't mind.",
 } = Astro.props;
 ---
 
-<p
-  class="not-prose mb-8 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/60 px-4 py-3 text-sm text-gray-600 dark:text-gray-400"
+<div
+  role="note"
+  class="not-prose mb-8 flex gap-3 rounded-lg border border-yellow-400 dark:border-yellow-600/70 bg-yellow-50 dark:bg-yellow-900/25 px-4 py-3 text-sm items-start text-yellow-900 dark:text-yellow-100"
 >
-  Heads up: AI helped write this doc. {reason}
-  <a href="/#on-ai" class="underline hover:no-underline">More on how I use AI</a>.
-</p>
+  <span aria-hidden="true" class="text-base leading-5">⚠️</span>
+  <p class="!m-0">
+    <strong class="font-semibold">Drafted with AI</strong> from my code and notes, over a lot of back-and-forth. {reason}
+    <a href="/#on-ai" class="underline hover:no-underline">More on how I use AI</a>.
+  </p>
+</div>
