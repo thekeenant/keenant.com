@@ -19,6 +19,13 @@ const resolvedTitle =
 
 // current year used in footer
 const currentYear = new Date().getFullYear();
+// Which top-level section this page is in, so the nav can mark it.
+const path = Astro.url.pathname;
+const section = path.startsWith("/docs") ? "docs" : path.startsWith("/articles") ? "writing" : null;
+const navLink = (name: string) =>
+  section === name
+    ? "font-semibold text-gray-900 dark:text-gray-100 underline underline-offset-8 decoration-2"
+    : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100";
 
 // import global stylesheet (moved from inline <style is:global>)
 import "@fontsource/comic-neue/400.css";
@@ -90,10 +97,10 @@ import "../styles/global.css";
           keenant.com
         </a>
         <div class="flex items-center gap-4">
-          <a href="/docs" class="hover:text-gray-600 dark:hover:text-gray-400">
+          <a href="/docs" class={navLink("docs")} aria-current={section === "docs" ? "page" : undefined}>
             docs
           </a>
-          <a href="/articles" class="hover:text-gray-600 dark:hover:text-gray-400">
+          <a href="/articles" class={navLink("writing")} aria-current={section === "writing" ? "page" : undefined}>
             writing
           </a>
           <button
