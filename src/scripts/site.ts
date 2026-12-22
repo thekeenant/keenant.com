@@ -147,9 +147,9 @@ document.addEventListener("click", (ev) => {
 
   const shareBtn = target.closest(".share-button") as HTMLElement | null;
   if (shareBtn) {
-    const slug = shareBtn.getAttribute("data-slug");
-    if (slug) {
-      const url = `${location.origin}/articles/${slug}`;
+    const href = shareBtn.getAttribute("data-href");
+    if (href) {
+      const url = `${location.origin}${href}`;
       navigator.clipboard
         ?.writeText(url)
         .then(() => {
@@ -214,7 +214,7 @@ function filterArticles(query: string) {
         .map(
           (article, i) => `
               <div data-index="${i}" id="search-result-${i}" role="option" aria-selected="false">
-                <a href="/articles/${article.slug}" class="block p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                <a href="${article.url ?? `/articles/${article.slug}`}" class="block p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
                   ${article.doodle ? `<div class="float-right ml-3 w-16 text-gray-700 dark:text-gray-300" aria-hidden="true">${article.doodle}</div>` : ""}
                   <h3 class="font-semibold mb-1">${article.title}</h3>
                   <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">${article.description}</p>

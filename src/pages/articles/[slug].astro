@@ -2,16 +2,18 @@
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import ArticlePost from "../../layouts/ArticlePost.astro";
+import { articleHref, isDoc } from "@lib/articleHref";
 
+// Handwritten pieces live here. The AI-assisted ones moved to /docs, so their
+// old /articles addresses redirect there.
 export async function getStaticPaths() {
-  const articleEntries = await getCollection("articles");
-  const published = articleEntries.filter(
-    (entry: CollectionEntry<"articles">) => !entry.data.draft,
-  );
-  return published.map((entry: CollectionEntry<"articles">) => ({
-    params: { slug: entry.slug },
-    props: { entry },
-  }));
+  const entries = await getCollection("articles");
+  return entries
+    .filter((entry: CollectionEntry<"articles">) => !entry.data.draft)
+    .map((entry: CollectionEntry<"articles">) => ({
+      params: { slug: entry.slug },
+      props: { entry },
+    }));
 }
 
 interface Props {
@@ -19,6 +21,7 @@ interface Props {
 }
 
 const { entry } = Astro.props;
+if (isDoc(entry.data)) return Astro.redirect(`${articleHref(entry.slug, entry.data)}/`, 301);
 const { Content, headings } = await entry.render();
 ---
 

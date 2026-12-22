@@ -1,6 +1,7 @@
 import { getCollection } from "astro:content";
 import { authorName } from "@lib/site";
 import { doodleSvg } from "@lib/doodles";
+import { articleHref } from "@lib/articleHref";
 
 export const prerender = true;
 
@@ -11,6 +12,7 @@ export async function GET() {
     .filter((article) => !article.data.draft && !article.data.unlisted)
     .map((article) => ({
       slug: article.slug,
+      url: articleHref(article.slug, article.data),
       title: article.data.title,
       description: article.data.description,
       date: article.data.date.toISOString(),

@@ -1,3 +1,4 @@
+import { articleHref } from "@lib/articleHref";
 import { getCollection } from "astro:content";
 
 export async function GET() {
@@ -16,11 +17,12 @@ export async function GET() {
   const pages: SitemapEntry[] = [
     { url: `${base}/`, changefreq: "daily", priority: 0.8 },
     { url: `${base}/articles`, changefreq: "weekly", priority: 0.7 },
+    { url: `${base}/docs`, changefreq: "weekly", priority: 0.7 },
   ];
 
   for (const post of articles) {
     if (post.data.draft || post.data.unlisted) continue;
-    const url = `${base}/articles/${post.slug}/`;
+    const url = `${base}${articleHref(post.slug, post.data)}/`;
     pages.push({
       url,
       changefreq: "monthly",

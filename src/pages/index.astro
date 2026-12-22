@@ -5,9 +5,9 @@ import { doodleSvg as doodleFor } from "@lib/doodles";
 import OriginBadge from "../components/OriginBadge.astro";
 import { getCollection } from "astro:content";
 
-// The three newest published articles; the rest are on /articles.
+// The three newest handwritten pieces; the rest are on /articles.
 const recent = (await getCollection("articles"))
-  .filter((a) => !a.data.draft && !a.data.unlisted)
+  .filter((a) => !a.data.draft && !a.data.unlisted && a.data.handwritten)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 const fmtDate = (d: Date) =>
@@ -100,7 +100,7 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
                   <a href={p.code} class="relative z-10 text-gray-500 underline underline-offset-4 hover:text-gray-900 dark:hover:text-gray-100">Code</a>
                 )}
                 {p.article && (
-                  <a href={`/articles/${p.article}`} class="relative z-10 text-gray-500 underline underline-offset-4 hover:text-gray-900 dark:hover:text-gray-100">Write-up</a>
+                  <a href={`/docs/${p.article}`} class="relative z-10 text-gray-500 underline underline-offset-4 hover:text-gray-900 dark:hover:text-gray-100">Docs</a>
                 )}
               </div>
             </div>
@@ -147,7 +147,7 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
     <section id="on-ai" aria-labelledby="on-ai-heading" class="mt-16 scroll-mt-6">
       <h2 id="on-ai-heading" class="text-2xl font-bold mb-4">On AI</h2>
       <p class="text-gray-700 dark:text-gray-300">
-        I use AI a lot, including to build most of this site. I'm open about it because I get that not everyone wants to read AI slop, and that's totally fine. But if you want to know how one of these projects works, or your own Claude wants to learn something from it, the write-ups are there to use. They're tools, not creative pieces. Anything I write myself is marked <OriginBadge handwritten link={false} />, and everything else is marked <OriginBadge link={false} />.
+        I use AI a lot, including to build most of this site. I'm open about it because I get that not everyone wants to read AI slop, and that's totally fine. But if you want to know how one of these projects works, or your own Claude wants to learn something from it, the <a href="/docs" class="underline underline-offset-4 hover:no-underline">docs</a> are there to use. They're tools, not creative pieces. Anything I write myself is marked <OriginBadge handwritten link={false} />, and everything else is marked <OriginBadge link={false} />.
       </p>
     </section>
 
@@ -158,7 +158,7 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
           <li class="flex items-center gap-3">
             <span class="w-14 h-14 shrink-0 text-gray-700 dark:text-gray-300 [&>svg]:w-full [&>svg]:h-full" aria-hidden="true" set:html={doodleFor(a.data.doodle) ?? ""} />
             <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <a href={`/articles/${a.slug}`} class="font-medium underline-offset-4 hover:underline">{a.data.title}</a>
+            <a href={`/articles/${a.slug}/`} class="font-medium underline-offset-4 hover:underline">{a.data.title}</a>
             <time datetime={a.data.date.toISOString()} class="text-sm text-gray-500">{fmtDate(a.data.date)}</time>
             <OriginBadge handwritten={a.data.handwritten} />
             </span>

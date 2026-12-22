@@ -2,6 +2,7 @@
 import BaseLayout from "./BaseLayout.astro";
 import TagButton from "../components/TagButton.astro";
 import OriginBadge from "../components/OriginBadge.astro";
+import { articleHref } from "@lib/articleHref";
 import AiNote from "../components/AiNote.astro";
 import { authorName } from "@lib/site";
 import { doodleSvg } from "@lib/doodles";
@@ -33,7 +34,7 @@ const formattedDate = new Date(date).toLocaleDateString("en-US", {
 <BaseLayout
   title={title}
   description={description}
-  canonical={`${import.meta.env.SITE}/articles/${slug}`}
+  canonical={`${import.meta.env.SITE}${articleHref(slug ?? "", { handwritten })}`}
   type="article"
   image={doodleMarkup ? `/previews/${slug}.png` : undefined}
 >
@@ -63,7 +64,7 @@ const formattedDate = new Date(date).toLocaleDateString("en-US", {
           <button
             type="button"
             class="share-button text-gray-600 dark:text-gray-400"
-            data-slug={slug}
+            data-href={articleHref(slug ?? "", { handwritten })}
             aria-label="Copy article link"
           >
             <!-- clearer "share" / external-link icon -->

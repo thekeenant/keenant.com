@@ -1,0 +1,28 @@
+---
+import { getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+import ArticlePost from "../../layouts/ArticlePost.astro";
+import { isDoc } from "@lib/articleHref";
+
+// The AI-assisted pieces: write-ups of how a project works.
+export async function getStaticPaths() {
+  const entries = await getCollection("articles");
+  return entries
+    .filter((entry: CollectionEntry<"articles">) => !entry.data.draft && isDoc(entry.data))
+    .map((entry: CollectionEntry<"articles">) => ({
+      params: { slug: entry.slug },
+      props: { entry },
+    }));
+}
+
+interface Props {
+  entry: CollectionEntry<"articles">;
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await entry.render();
+---
+
+<ArticlePost {...entry.data} slug={entry.slug} headings={headings}>
+  <Content />
+</ArticlePost>

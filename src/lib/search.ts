@@ -3,6 +3,7 @@ export interface ArticleLike {
   description?: string;
   tags?: string[];
   slug?: string;
+  url?: string; // where the piece lives: /docs/<slug> or /articles/<slug>
   author?: string;
   body?: string; // plain or markdown text from the article body
   doodle?: string; // the article's doodle as inline SVG markup
