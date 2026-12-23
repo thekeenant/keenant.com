@@ -1,5 +1,6 @@
 import { articleHref } from "@lib/articleHref";
 import { getCollection } from "astro:content";
+import photos from "../data/skylines.json";
 
 export async function GET() {
   const site = import.meta.env.SITE || "https://keenant.com";
@@ -18,6 +19,8 @@ export async function GET() {
     { url: `${base}/`, changefreq: "daily", priority: 0.8 },
     { url: `${base}/articles`, changefreq: "weekly", priority: 0.7 },
     { url: `${base}/docs`, changefreq: "weekly", priority: 0.7 },
+    { url: `${base}/photos/`, changefreq: "monthly", priority: 0.5 },
+    ...photos.map(({ name }) => ({ url: `${base}/photos/${name}/`, changefreq: "yearly", priority: 0.4 })),
   ];
 
   for (const post of articles) {

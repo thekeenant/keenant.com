@@ -8,6 +8,20 @@ My personal website.
 don't use to [/domains](https://keenant.com/domains/) (`src/pages/domains.astro`),
 which lists them for sale. Its `wrangler.jsonc` says how to add a domain.
 
+## Photos in the footer
+
+Every page ends with one of the photos in `src/data/skylines.json`, drawn in
+text characters and picked at random on each load. Its date links to the photo
+under `/photos/`. To add one, append `{"name": "2025-04-12-1139", "subtitle": "...", "alt": "..."}`,
+named for when it was taken, then run (needs Pillow and numpy):
+
+```bash
+python3 scripts/skyline.py FOLDER_WITH_THE_ORIGINALS 2025-04-12-1139
+```
+
+The published copies are resized, converted to sRGB and stripped of all
+metadata, including GPS. Tests pin one photo with `localStorage.skyline`.
+
 ## Screenshot tests
 
 `tests/screens.spec.ts` takes full-page Playwright screenshots of the home

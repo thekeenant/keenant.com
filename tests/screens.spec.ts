@@ -56,12 +56,14 @@ for (const viewport of viewports) {
         // BaseLayout reads localStorage "theme" before first paint.
         await page.addInitScript((t: string) => {
           window.localStorage.setItem("theme", t);
+          window.localStorage.setItem("skyline", "2026-05-16-1752"); // random otherwise
         }, theme);
       });
 
       for (const { name, path } of pages) {
         test(name, async ({ page }) => {
           await page.goto(path, { waitUntil: "load" });
+          await expect(page.locator(".skyline .text").first()).not.toBeEmpty();
           await expect(page.locator("iframe")).toHaveCount(0);
           const isDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
           expect(isDark).toBe(theme === "dark");

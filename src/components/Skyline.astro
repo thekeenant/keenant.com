@@ -1,0 +1,139 @@
+---
+// One of my photos along the bottom of every page, a different one each time.
+// The picture is ordinary text you can select and copy, and each character is a
+// window onto the photo, which gives it its color. scripts/skyline.py makes the
+// files in public/skyline from the list in src/data/skylines.json.
+import scenes from "../data/skylines.json";
+import { takenAt } from "@lib/photos";
+
+const list = scenes.map(({ name, taken, alt, ratio }) => ({ name, taken: takenAt(taken), alt, ratio }));
+---
+<div class="skyline" data-nosnippet data-scenes={JSON.stringify(list)}>
+  <div class="picture" role="img">
+    <div class="text sm:hidden" data-size="small"></div>
+    <div class="text max-sm:hidden" data-size="large"></div>
+  </div>
+  <a class="caption" hidden></a>
+</div>
+
+<style>
+  .skyline {
+    container-type: inline-size;
+    width: 100%;
+    max-width: 1600px;
+    flex-shrink: 0;
+    margin-left: auto;
+    overflow: hidden;
+    position: relative;
+    --photo: var(--light);
+  }
+  :global(.dark) .skyline { --photo: var(--dark); }
+  .text {
+    --zoom: 1;
+    /* Size the type so a full line is exactly as wide as the picture. */
+    --cell: calc(100cqw * var(--zoom) / var(--cols, 260));
+    width: calc(100cqw * var(--zoom));
+    margin-left: calc(100cqw * (1 - var(--zoom)));
+    aspect-ratio: var(--ratio);
+    font: 700 calc(var(--cell) / 0.6) / calc(var(--cell) / 0.6) ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    letter-spacing: calc(var(--cell) - 1ch);
+    font-variant-ligatures: none;
+    white-space: pre;
+    color: transparent;
+    /* Quiet enough not to compete with the page above it. */
+    opacity: 0.65;
+    background: var(--photo) 0 0 / 100% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  :global(.dark) .text { opacity: 0.8; }
+  .text[data-size="small"] { --zoom: 1.6; }
+  .text::selection { color: #fff; background: #2563eb; }
+
+  .caption {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    color: #111827;
+    background: rgb(255 255 255 / 0.92);
+  }
+  :global(.dark) .caption { color: #f3f4f6; background: rgb(0 0 0 / 0.85); }
+  .caption:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* The floating contents list on long pages steps aside for the picture. */
+  @media (min-width: 1024px) {
+    :global(.article-toc) { transition: opacity 0.3s, visibility 0.3s; }
+    :global(.at-skyline .article-toc) { opacity: 0; visibility: hidden; }
+  }
+
+  @media print { .skyline { display: none; } }
+</style>
+
+<script>
+  interface Scene { name: string; taken: string; alt: string; ratio: number }
+
+  const skyline = document.querySelector<HTMLElement>(".skyline");
+
+  // A photo's own page shows that photo; elsewhere, any but the last one shown. Tests pin one with localStorage "skyline".
+  function pick(scenes: Scene[]): Scene {
+    let pinned: string | null = null;
+    let last: string | null = null;
+    try {
+      pinned = localStorage.getItem("skyline");
+      last = sessionStorage.getItem("last-skyline");
+    } catch { /* storage is off; a repeat is fine */ }
+    const here = location.pathname.match(/^\/photos\/([^/]+)/)?.[1];
+    const fixed = scenes.find((scene) => scene.name === (here ?? pinned));
+    if (fixed) return fixed;
+    const fresh = scenes.filter((scene) => scene.name !== last);
+    const scene = fresh[Math.floor(Math.random() * fresh.length)] ?? scenes[0];
+    try { sessionStorage.setItem("last-skyline", scene.name); } catch { /* same */ }
+    return scene;
+  }
+
+  function show(root: HTMLElement) {
+    const scene = pick(JSON.parse(root.dataset.scenes!));
+    root.querySelector(".picture")!.setAttribute("aria-label", `${scene.alt}, drawn in text characters`);
+    const caption = root.querySelector<HTMLAnchorElement>(".caption")!;
+    caption.href = `/photos/${scene.name}/`;
+    caption.textContent = scene.taken;
+    caption.hidden = location.pathname.startsWith(caption.pathname.slice(0, -1));
+    root.style.setProperty("--ratio", String(scene.ratio));
+    root.style.setProperty("--light", `url("/skyline/${scene.name}-light.webp")`);
+    root.style.setProperty("--dark", `url("/skyline/${scene.name}-dark.webp")`);
+
+    // Each theme has its own drawing: ink for shadows, or light on black.
+    const page = document.documentElement;
+    let drawn = "";
+    const redraw = () => {
+      const theme = page.classList.contains("dark") ? "dark" : "light";
+      if (theme === drawn) return;
+      drawn = theme;
+      void draw(root, `/skyline/${scene.name}-${theme}.json`, () => theme === drawn);
+    };
+    new MutationObserver(redraw).observe(page, { attributes: true, attributeFilter: ["class"] });
+    redraw();
+  }
+
+  async function draw(root: HTMLElement, url: string, wanted: () => boolean) {
+    const response = await fetch(url);
+    if (!response.ok) return;
+    const drawings: Record<string, string[]> = await response.json();
+    if (!wanted()) return;
+    for (const text of root.querySelectorAll<HTMLElement>(".text")) {
+      const lines = drawings[text.dataset.size!];
+      text.style.setProperty("--cols", String(Math.max(...lines.map((line) => line.length))));
+      text.textContent = lines.join("\n");
+    }
+  }
+
+  if (skyline) {
+    show(skyline);
+    new IntersectionObserver(([entry]) => {
+      document.documentElement.classList.toggle("at-skyline", entry.isIntersecting);
+    }).observe(skyline);
+  }
+</script>

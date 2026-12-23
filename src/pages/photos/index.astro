@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { takenAt } from "@lib/photos";
+import photos from "../../data/skylines.json";
+
+const newest = [...photos].sort((a, b) => b.taken.localeCompare(a.taken));
+---
+
+<BaseLayout title="photos" description="Photos by Keenan Thompson." canonical={new URL("/photos/", Astro.site).href} bare>
+  <section class="pt-8" aria-labelledby="photos-heading">
+    <h1 id="photos-heading" class="text-4xl font-bold tracking-tight mb-6">photos</h1>
+    <ul class="grid gap-x-5 gap-y-7 sm:grid-cols-2">
+      {newest.map((photo, i) => (
+        <li class="relative group">
+          <img src={`/photos/${photo.name}-small.webp`} alt={photo.alt} width={photo.size[0]} height={photo.size[1]} loading={i < 4 ? "eager" : "lazy"} class="w-full aspect-[3/2] object-cover rounded-lg" />
+          <a href={`/photos/${photo.name}/`} class="block mt-2 font-semibold group-hover:underline underline-offset-4 after:absolute after:inset-0"><time datetime={photo.taken}>{takenAt(photo.taken)}</time></a>
+          <p class="text-sm text-gray-600 dark:text-gray-400">{photo.subtitle}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

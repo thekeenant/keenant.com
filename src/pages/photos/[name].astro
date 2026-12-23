@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { takenAt } from "@lib/photos";
+import photos from "../../data/skylines.json";
+
+export function getStaticPaths() {
+  return photos.map((photo) => ({ params: { name: photo.name }, props: { photo } }));
+}
+
+const { photo } = Astro.props;
+const [width, height] = photo.size;
+const taken = takenAt(photo.taken);
+---
+
+<BaseLayout
+  title={taken}
+  description={photo.subtitle}
+  canonical={new URL(`/photos/${photo.name}/`, Astro.site).href}
+  image={`/photos/${photo.name}-share.jpg`}
+  type="article"
+  bare
+>
+  <article class="pt-8">
+    <nav aria-label="Breadcrumb" class="mb-3 text-sm font-mono text-gray-500 dark:text-gray-400">
+      <a href="/photos/" class="hover:text-gray-900 dark:hover:text-gray-100 hover:underline underline-offset-4">photos</a>
+      <span aria-hidden="true"> / </span>
+      <span aria-current="page">{photo.name}</span>
+    </nav>
+    <h1 class="text-2xl font-bold tracking-tight mb-2"><time datetime={photo.taken}>{taken}</time></h1>
+    <p class="mb-6 text-lg text-gray-600 dark:text-gray-400">{photo.subtitle}</p>
+    <img src={`/photos/${photo.name}.webp`} srcset={`/photos/${photo.name}-small.webp ${Math.round(width * 800 / Math.max(width, height))}w, /photos/${photo.name}.webp ${width}w`} sizes="(min-width: 56rem) 54rem, calc(100vw - 2rem)" alt={photo.alt} width={width} height={height} class="w-full h-auto rounded-lg" />
+  </article>
+</BaseLayout>

@@ -26,6 +26,7 @@ async function setUp(page: Page, baseURL: string | undefined, theme: string): Pr
   );
   await page.addInitScript((t: string) => {
     window.localStorage.setItem("theme", t);
+    window.localStorage.setItem("skyline", "2026-05-16-1752"); // the footer picture is random otherwise
   }, theme);
 }
 
