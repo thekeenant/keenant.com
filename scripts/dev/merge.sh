@@ -59,6 +59,11 @@ for _ in 1 2 3; do
   git fetch -q origin main
   if [[ $(git rev-parse origin/main) == "$tested" ]]; then
     gh pr merge "$number" --squash --match-head-commit "$(git rev-parse HEAD)"
+    # The repo may delete merged branches by itself. gh's --delete-branch
+    # would switch to main, which another worktree has checked out.
+    if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null; then
+      git push -q origin --delete "refs/heads/$branch"
+    fi
     echo "merge: merged #$number"
     exit 0
   fi
