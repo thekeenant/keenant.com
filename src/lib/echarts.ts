@@ -36,7 +36,7 @@ export async function renderChart(
     // @ts-ignore
     "https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.esm.min.js" as any
   );
-  // Module may export default or namespace — normalize
+  // Module may export default or namespace; normalize
   const echarts: any = (echartsModule as any).default ?? echartsModule;
 
   let currentData = await config.parseData(dataUrl);

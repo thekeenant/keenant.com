@@ -1,0 +1,2 @@
+em-dash src/content/articles/2026-02-16-madgrades-transparency-report.md  # the signature of a published article
+em-dash src/layouts/BaseLayout.astro  # the separator in page titles

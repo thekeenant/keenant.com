@@ -1,0 +1,7 @@
+# Fast checks that scripts/dev/check.sh runs, all at the same time. The Stop
+# hook runs it at the end of every turn. Each line: <glob> <command>, run once
+# from the repo root when a changed file matches the glob.
+** scripts/dev/check-conventions.sh
+** scripts/dev/check-level.sh
+**/*.sh shellcheck -x $(git ls-files '*.sh')
+src/** npx --no-install astro check
