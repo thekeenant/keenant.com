@@ -2,11 +2,13 @@
 # Checks a repo against the level it declares in its .bootstrap file. What
 # each level needs is in levels.tsv beside this script.
 #
-#   level small|live|team
+#   level basic|production|critical   how much it hurts when this breaks
+#   parallel                          several agents work on it at once
 #   own <item> <path>  # why    the repo does this its own way, there
 #   skip <item>  # why          the repo does without it
 #
-# Usage: check-level.sh [--level <level>] [--ref <git ref>] [<repo>...]
+# Usage: check-level.sh [--level <level>] [--parallel] [--ref <git ref>]
+#                       [<repo>...]
 #   Default: this repo, its files as they are now. Run bootstrap's copy with
 #   other folders to compare several repos at once.
 # Exit status: 0 everything is there, 1 something is missing, 2 bad use.
@@ -14,13 +16,15 @@ set -uo pipefail
 
 table=$(cd "$(dirname "$0")" && pwd)/levels.tsv
 level_flag=""
+parallel_flag=false
 ref=""
 repos=()
 while (($# > 0)); do
   case $1 in
     --level) level_flag=${2:?--level needs a value}; shift 2 ;;
+    --parallel) parallel_flag=true; shift ;;
     --ref) ref=${2:?--ref needs a value}; shift 2 ;;
-    -*) echo "usage: check-level.sh [--level <level>] [--ref <git ref>] [<repo>...]" >&2; exit 2 ;;
+    -*) echo "usage: check-level.sh [--level <level>] [--parallel] [--ref <git ref>] [<repo>...]" >&2; exit 2 ;;
     *) repos+=("$1"); shift ;;
   esac
 done
@@ -28,9 +32,9 @@ done
 
 rank() {
   case $1 in
-    small) echo 1 ;;
-    live) echo 2 ;;
-    team) echo 3 ;;
+    basic) echo 1 ;;
+    production) echo 2 ;;
+    critical) echo 3 ;;
     *) echo 0 ;;
   esac
 }
@@ -104,6 +108,7 @@ for repo in "${repos[@]}"; do
   files=$(list_files) || exit 2
   problems=0
   level=""
+  parallel=$parallel_flag
   declare -A own=() skip=() known=()
   notes=""
   if grep -qx '.bootstrap' <<<"$files"; then
@@ -111,6 +116,7 @@ for repo in "${repos[@]}"; do
       [[ -z $word || $word == \#* ]] && continue
       case $word in
         level) level=$item ;;
+        parallel) parallel=true ;;
         own)
           own[$item]=${rest%%[[:space:]]*}
           [[ $rest == *"# "?* ]] || notes+="own $item needs a reason: own <item> <path>  # why"$'\n'
@@ -127,16 +133,21 @@ for repo in "${repos[@]}"; do
   level=${level_flag:-$level}
   wanted=$(rank "$level")
   if ((wanted == 0)); then
-    echo "$name: no level. Add a .bootstrap file with: level small, live or team"
+    echo "$name: no level. Add a .bootstrap file with: level basic, production or critical"
     result=1
     continue
   fi
+  $parallel && level+=", parallel"
   echo "$name: $level$([[ -n $declared ]] || echo " (not declared in .bootstrap)")"
 
   while IFS=$'\t' read -r needs item test where pattern fix; do
     [[ -z $needs || $needs == \#* ]] && continue
     known[$item]=1
-    (($(rank "$needs") <= wanted)) || continue
+    if [[ $needs == parallel ]]; then
+      $parallel || continue
+    elif (($(rank "$needs") > wanted)); then
+      continue
+    fi
     if [[ -n ${own[$item]:-} ]]; then
       if ! grep -qxF -- "${own[$item]}" <<<"$files"; then
         problem "$item: .bootstrap points at ${own[$item]}, which does not exist"
