@@ -21,14 +21,21 @@ const list = (scenes as Listed[]).map(({ name, alt, ratio, focus = 0.5 }) => ({ 
   .skyline {
     container-type: inline-size;
     width: 100%;
-    max-width: 1600px;
+    /* The full width of the screen, unless the drawing would then be taller than it. */
+    max-width: max(1600px, 100vh * var(--ratio, 2));
     flex-shrink: 0;
-    margin-left: auto;
+    margin: 0 auto;
     overflow: hidden;
     position: relative;
     --photo: var(--light);
   }
   :global(.dark) .skyline { --photo: var(--dark); --behind: var(--sky); }
+  /* Where it doesn't reach the sides of the screen, fade them out. The 20px is a scroll bar. */
+  .picture {
+    --side: clamp(0px, (100vw - 100cqw - 20px) * 10, 12cqw);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--side), #000 calc(100% - var(--side)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--side), #000 calc(100% - var(--side)), transparent);
+  }
   .text {
     --zoom: 1;
     /* Size the type so a full line is exactly as wide as the picture. */
