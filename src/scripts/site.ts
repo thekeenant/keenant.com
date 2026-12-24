@@ -342,7 +342,7 @@ if (initialHash) {
     initialQuery = params.get("q") || "";
 
     // Only accept the bare `open` flag (e.g. `#q=foo&open`).
-    // Do NOT accept `open=1` or `open=0` anymore — those are ignored.
+    // Do NOT accept `open=1` or `open=0` anymore; those are ignored.
     if (params.has("open") && params.get("open") === "") {
       initialOpen = true;
     } else {

@@ -1,5 +1,5 @@
 # Node modules
-node_modules/
+node_modules
 
 # Build output
 dist/
@@ -40,3 +40,7 @@ Thumbs.db
 # Playwright
 playwright-report/
 test-results/
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/worktrees/

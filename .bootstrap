@@ -1,0 +1,3 @@
+# How much of the bootstrap rules this repo keeps to: small, live or team.
+# scripts/dev/check-level.sh checks it and explains the other lines.
+level small
