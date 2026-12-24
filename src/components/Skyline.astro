@@ -4,9 +4,10 @@
 // window onto the photo, which gives it its color. scripts/skyline.py makes the
 // files in public/skyline from the list in src/data/skylines.json.
 import scenes from "../data/skylines.json";
-import { takenAt } from "@lib/photos";
+import { dayOf } from "@lib/photos";
 
-const list = scenes.map(({ name, taken, alt, ratio }) => ({ name, taken: takenAt(taken), alt, ratio }));
+interface Listed { name: string; alt: string; ratio: number; focus?: number }
+const list = (scenes as Listed[]).map(({ name, alt, ratio, focus = 0.5 }) => ({ name, day: dayOf(name), alt, ratio, focus }));
 ---
 <div class="skyline" data-nosnippet data-scenes={JSON.stringify(list)}>
   <div class="picture" role="img">
@@ -27,27 +28,28 @@ const list = scenes.map(({ name, taken, alt, ratio }) => ({ name, taken: takenAt
     position: relative;
     --photo: var(--light);
   }
-  :global(.dark) .skyline { --photo: var(--dark); }
+  :global(.dark) .skyline { --photo: var(--dark); --behind: var(--sky); }
   .text {
     --zoom: 1;
     /* Size the type so a full line is exactly as wide as the picture. */
     --cell: calc(100cqw * var(--zoom) / var(--cols, 260));
     width: calc(100cqw * var(--zoom));
-    margin-left: calc(100cqw * (1 - var(--zoom)));
+    /* Wider than a phone, so center what matters without leaving a gap at either side. */
+    margin-left: calc(-100cqw * clamp(0, var(--focus, 0.5) * var(--zoom) - 0.5, var(--zoom) - 1));
     aspect-ratio: var(--ratio);
     font: 700 calc(var(--cell) / 0.6) / calc(var(--cell) / 0.6) ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
     letter-spacing: calc(var(--cell) - 1ch);
     font-variant-ligatures: none;
     white-space: pre;
     color: transparent;
-    /* Quiet enough not to compete with the page above it. */
-    opacity: 0.65;
-    background: var(--photo) 0 0 / 100% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
+    opacity: 0.9;
+    /* The photo shows through the characters; on black, its sky glows behind them. */
+    background: var(--photo) 0 0 / 100% 100%, var(--behind, none) 0 0 / 100% 100%;
+    -webkit-background-clip: text, border-box;
+    background-clip: text, border-box;
   }
   :global(.dark) .text { opacity: 0.8; }
-  .text[data-size="small"] { --zoom: 1.6; }
+  .text[data-size="small"] { --zoom: 1.35; }
   .text::selection { color: #fff; background: #2563eb; }
 
   .caption {
@@ -59,6 +61,9 @@ const list = scenes.map(({ name, taken, alt, ratio }) => ({ name, taken: takenAt
     font-size: 0.875rem;
     color: #111827;
     background: rgb(255 255 255 / 0.92);
+  }
+  @media (max-width: 639px) {
+    .caption { left: 0.5rem; bottom: 0.5rem; padding: 0.1rem 0.45rem; font-size: 0.75rem; }
   }
   :global(.dark) .caption { color: #f3f4f6; background: rgb(0 0 0 / 0.85); }
   .caption:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -73,7 +78,7 @@ const list = scenes.map(({ name, taken, alt, ratio }) => ({ name, taken: takenAt
 </style>
 
 <script>
-  interface Scene { name: string; taken: string; alt: string; ratio: number }
+  interface Scene { name: string; day: string; alt: string; ratio: number; focus: number }
 
   const skyline = document.querySelector<HTMLElement>(".skyline");
 
@@ -99,11 +104,13 @@ const list = scenes.map(({ name, taken, alt, ratio }) => ({ name, taken: takenAt
     root.querySelector(".picture")!.setAttribute("aria-label", `${scene.alt}, drawn in text characters`);
     const caption = root.querySelector<HTMLAnchorElement>(".caption")!;
     caption.href = `/photos/${scene.name}/`;
-    caption.textContent = scene.taken;
+    caption.textContent = scene.day;
     caption.hidden = location.pathname.startsWith(caption.pathname.slice(0, -1));
     root.style.setProperty("--ratio", String(scene.ratio));
+    root.style.setProperty("--focus", String(scene.focus));
     root.style.setProperty("--light", `url("/skyline/${scene.name}-light.webp")`);
     root.style.setProperty("--dark", `url("/skyline/${scene.name}-dark.webp")`);
+    root.style.setProperty("--sky", `url("/skyline/${scene.name}-sky.webp")`);
 
     // Each theme has its own drawing: ink for shadows, or light on black.
     const page = document.documentElement;

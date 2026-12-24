@@ -1,8 +1,7 @@
-/** "2025-04-12T11:39", by the camera's clock, as "April 12, 2025, 11:39 AM",
- * with the time kept on one line. */
-export function takenAt(taken: string): string {
-  const time = new Date(`${taken}:00Z`);
-  const date = time.toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" });
-  const clock = time.toLocaleTimeString("en-US", { timeZone: "UTC", hour: "numeric", minute: "2-digit" });
-  return `${date}, ${clock.replace(/\s/, "\u00a0")}`;
+/** The day in a photo's name: "2025-04-12" or "2025-04-12-2" as "April 12, 2025".
+ * No time of day, since the camera's clock is often wrong. */
+export function dayOf(name: string): string {
+  return new Date(`${name.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", {
+    timeZone: "UTC", year: "numeric", month: "long", day: "numeric",
+  });
 }

@@ -12,11 +12,12 @@ which lists them for sale. Its `wrangler.jsonc` says how to add a domain.
 
 Every page ends with one of the photos in `src/data/skylines.json`, drawn in
 text characters and picked at random on each load. Its date links to the photo
-under `/photos/`. To add one, append `{"name": "2025-04-12-1139", "subtitle": "...", "alt": "..."}`,
-named for when it was taken, then run (needs Pillow and numpy):
+under `/photos/`. To add one, append `{"name": "2025-04-12", "clock": "2025-04-12-1139", "subtitle": "...", "alt": "..."}`:
+the day it was taken (add `-2` for a second that day) and the date and time the
+camera recorded, which finds the original. Then run (needs Pillow and numpy):
 
 ```bash
-python3 scripts/skyline.py FOLDER_WITH_THE_ORIGINALS 2025-04-12-1139
+python3 scripts/skyline.py FOLDER_WITH_THE_ORIGINALS 2025-04-12
 ```
 
 The published copies are resized, converted to sRGB and stripped of all

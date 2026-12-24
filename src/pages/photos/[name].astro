@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { takenAt } from "@lib/photos";
+import { dayOf } from "@lib/photos";
 import photos from "../../data/skylines.json";
 
 export function getStaticPaths() {
@@ -9,11 +9,11 @@ export function getStaticPaths() {
 
 const { photo } = Astro.props;
 const [width, height] = photo.size;
-const taken = takenAt(photo.taken);
+const day = dayOf(photo.name);
 ---
 
 <BaseLayout
-  title={taken}
+  title={day}
   description={photo.subtitle}
   canonical={new URL(`/photos/${photo.name}/`, Astro.site).href}
   image={`/photos/${photo.name}-share.jpg`}
@@ -26,7 +26,7 @@ const taken = takenAt(photo.taken);
       <span aria-hidden="true"> / </span>
       <span aria-current="page">{photo.name}</span>
     </nav>
-    <h1 class="text-2xl font-bold tracking-tight mb-2"><time datetime={photo.taken}>{taken}</time></h1>
+    <h1 class="text-2xl font-bold tracking-tight mb-2"><time datetime={photo.name.slice(0, 10)}>{day}</time></h1>
     <p class="mb-6 text-lg text-gray-600 dark:text-gray-400">{photo.subtitle}</p>
     <img src={`/photos/${photo.name}.webp`} srcset={`/photos/${photo.name}-small.webp ${Math.round(width * 800 / Math.max(width, height))}w, /photos/${photo.name}.webp ${width}w`} sizes="(min-width: 56rem) 54rem, calc(100vw - 2rem)" alt={photo.alt} width={width} height={height} class="w-full h-auto rounded-lg" />
   </article>

@@ -3,18 +3,19 @@
 Usage: python3 scripts/skyline.py FOLDER [NAME ...]
 
 Reads the scenes in src/data/skylines.json, finds each photo in
-FOLDER by the time it was taken (a scene's name, like 2025-04-12-1139, is that time
-by the camera's clock), and writes to public/skyline:
+FOLDER by the time the camera recorded (the scene's "clock", like 2025-04-12-1139),
+and writes to public/skyline:
   NAME-THEME.json  lines of characters, each picked to match the shape and
                    darkness of its patch of the photo, with spaces for sky; in
                    the dark theme, brightness instead
   NAME-THEME.webp  the photo toned for that theme; the characters are windows
                    onto it
+  NAME-sky.webp    the sky for behind the dark theme's text, dim and smooth
 and to public/photos: NAME.webp and NAME-small.webp, the whole photo for its page
 under /photos/, and NAME-share.jpg for link previews. These carry no metadata, since
 the originals can hold GPS positions.
-It also saves to skylines.json each picture's width / height as "ratio", the
-whole photo's "size", and when it was "taken".
+It also saves to skylines.json each picture's width / height as "ratio" and the
+whole photo's "size".
 
 A scene can tune its sky with "sky": how bright a pixel must be to count, as a
 fraction of the sky at the top of the photo (default 0.72), and "step": how much
@@ -24,6 +25,10 @@ points in the sky, as fractions of the photo, for patches cut off by a wire or p
 the open sky's, and where to start, as a fraction of the width, to spare pale walls.
 "vivid" is how saturated a bright color must be to be drawn solid in the light theme
 (default 0.65).
+"floor" is the least ink anything but sky gets in the light theme, so white walls keep
+their outline (default 0.12).
+"focus" is where to center the picture on phones, which crop its sides, as a fraction
+of the width (default 0.5).
 "tall" limits the height, as a fraction of the width (default 0.6).
 """
 import io
@@ -38,7 +43,7 @@ from PIL import Image, ImageCms, ImageDraw, ImageFilter, ImageFont, ImageOps
 SCENES = Path("src/data/skylines.json")
 OUT = Path("public/skyline")
 PHOTOS = Path("public/photos")
-SIZES = {"small": 150, "large": 260}  # characters per line on phones and up
+SIZES = {"small": 200, "large": 260}  # characters per line on phones and up
 CELL_W, CELL_H = 6, 10  # sample points in one character
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
 CHARS = [chr(c) for c in range(32, 127)]
@@ -86,6 +91,10 @@ def find_ground(photo, brightness, step, seeds, gaps):
         clear[rows[-1] + 1 :] = False
         clear[:, : int(left * 600)] = False
         ground &= ~clear
+    # The edge of a ridge is blurred with sky; leave that out, or it draws as a line.
+    beside = np.asarray(Image.fromarray(~ground).convert("L").filter(ImageFilter.MaxFilter(5))) > 0
+    around = np.asarray(Image.fromarray((np.where(ground, 0, lum) * 255).astype("uint8")).filter(ImageFilter.MaxFilter(7))) / 255
+    ground &= ~(beside & (lum > 0.55 * around))
     return Image.fromarray((ground * 255).astype("uint8")).filter(ImageFilter.MedianFilter(3))
 
 
@@ -110,7 +119,26 @@ def glyph_shapes():
     return shapes / np.percentile(shapes.mean(axis=1), 97)
 
 
-def draw(photo, ground, cols, shapes, theme, vivid_at):
+def glow(photo, ground):
+    """The sky alone, dim and smooth on black, fading out towards the top.
+
+    A blank sky passes for paper on white, but on black it looks cut out, and sky
+    drawn in characters looks like stripes or noise.
+    """
+    size = (1000, round(1000 * photo.height / photo.width))
+    sky = 1 - np.asarray(ground.resize(size), float)[..., None] / 255
+    rgb = np.asarray(photo.resize(size).filter(ImageFilter.GaussianBlur(3)), float)
+    shown = rgb[sky[..., 0] > 0.5]
+    # A flat grey sky would be a slab, so the less color and contrast, the dimmer.
+    lum = shown.mean(axis=1)
+    life = (shown.max(axis=1) - shown.min(axis=1)).mean() + lum.std()
+    strength = np.interp(life / lum.mean(), (0.05, 0.35), (0.2, 0.42))
+    fade = np.clip(np.arange(size[1]) / (0.55 * size[1]), 0, 1)[:, None, None] ** 1.5
+    dim = rgb / np.percentile(lum, 95) * strength * fade * sky
+    return Image.fromarray((np.clip(dim, 0, 1) * 255).astype("uint8"))
+
+
+def draw(photo, ground, cols, shapes, theme, vivid_at, floor):
     rows = round(cols * photo.height / photo.width * CELL_W / CELL_H)
     size = (cols * CELL_W, rows * CELL_H)
     solid = np.asarray(ground.resize(size, Image.BILINEAR)) > 127
@@ -119,13 +147,17 @@ def draw(photo, ground, cols, shapes, theme, vivid_at):
     light = np.clip((grey - lo) / (hi - lo), 0, 1) ** 0.75
     ink = light if theme == "dark" else 1 - light
     if theme == "light":
+        # Pale photos would barely show on white, so darken them until they do.
+        while ink[solid].mean() < 0.52:
+            ink = ink**0.9
         # Bright but colorful things, like a yellow sign, would vanish into the page.
         rgb = np.asarray(photo.resize(size, Image.LANCZOS), float) / 255
         vivid = (rgb.max(axis=2) - rgb.min(axis=2)) / rgb.max(axis=2).clip(0.2)
         ink = np.maximum(ink, 0.8 * np.clip((vivid - vivid_at + 0.3) / 0.3, 0, 1))
     # Sharpen against the neighbourhood, so windows and railings stand out.
     soft = np.asarray(Image.fromarray((ink * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(9)), float) / 255
-    ink = np.where(solid, np.clip(0.08 + 0.84 * ink + 0.9 * (ink - soft), 0, 1), 0)
+    ink = np.clip(floor + (0.92 - floor) * ink + (1.3 if theme == "light" else 0.9) * (ink - soft), 0, 1)
+    ink = np.where(solid, ink, 0)
 
     cells = ink.reshape(rows, CELL_H, cols, CELL_W).transpose(0, 2, 1, 3).reshape(rows * cols, -1)
     # Match overall darkness first, then the shape inside the cell.
@@ -139,9 +171,9 @@ def draw(photo, ground, cols, shapes, theme, vivid_at):
 
 
 def taken_at(photo):
-    """When the camera says the photo was taken, as 2025-04-12T11:39, or ""."""
+    """When the camera says the photo was taken, as 2025-04-12-1139, or ""."""
     taken = photo.getexif().get_ifd(0x8769).get(0x9003, "")
-    return f"{taken[:10].replace(':', '-')}T{taken[11:16]}" if taken else ""
+    return f"{taken[:10].replace(':', '-')}-{taken[11:13]}{taken[14:16]}" if taken else ""
 
 
 def publish(original, name):
@@ -172,7 +204,7 @@ def find_originals(folder, names):
         if path.suffix.lower() not in (".jpg", ".jpeg"):
             continue
         with Image.open(path) as photo:
-            name = taken_at(photo).replace("T", "-").replace(":", "")
+            name = taken_at(photo)
         if name in names:
             if name in found:
                 raise SystemExit(f"{path} and {found[name]} were both taken at {name}; move one away")
@@ -198,16 +230,17 @@ def make(job):
 
     shapes = glyph_shapes()
     for theme in ("light", "dark"):
-        drawings = {name: draw(photo, ground, cols, shapes, theme, scene.get("vivid", 0.65)) for name, cols in SIZES.items()}
+        drawings = {name: draw(photo, ground, cols, shapes, theme, scene.get("vivid", 0.65), scene.get("floor", 0.12) if theme == "light" else 0.08) for name, cols in SIZES.items()}
         (OUT / f"{scene['name']}-{theme}.json").write_text(json.dumps(drawings, separators=(",", ":")))
+    glow(photo, ground).save(OUT / f"{scene['name']}-sky.webp", quality=80, method=6)
     photo = photo.resize((1400, round(1400 * photo.height / photo.width)), Image.LANCZOS)
     solid = np.asarray(ground.resize(photo.size)) > 127
     rgb = np.asarray(photo.filter(ImageFilter.UnsharpMask(2, 80, 0)), float) / 255
-    for theme, look in {"light": (0.22, 0.70, 2.3), "dark": (0.42, 1.0, 1.7)}.items():
+    for theme, look in {"light": (0.12, 0.56, 2.3), "dark": (0.42, 1.0, 1.7)}.items():
         toned = np.array(tone(rgb, solid, *look))
         toned[~solid] = toned[solid].mean(axis=0)  # flat sky keeps the file small
         Image.fromarray(toned).save(OUT / f"{scene['name']}-{theme}.webp", quality=60, method=6)
-    return scene["name"], {"ratio": round(photo.width / photo.height, 4), "size": size, "taken": taken_at(original)}
+    return scene["name"], {"ratio": round(photo.width / photo.height, 4), "size": size}
 
 
 if __name__ == "__main__":
@@ -216,9 +249,9 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     PHOTOS.mkdir(parents=True, exist_ok=True)
     chosen = [s for s in scenes if not only or s["name"] in only]
-    originals = find_originals(folder, {s["name"] for s in chosen})
-    with Pool(6) as pool:
-        facts = dict(pool.map(make, [(originals[s["name"]], s) for s in chosen], 1))
+    originals = find_originals(folder, {s["clock"] for s in chosen})
+    with Pool(3) as pool:
+        facts = dict(pool.map(make, [(originals[s["clock"]], s) for s in chosen], 1))
     for scene in scenes:
         scene.update(facts.get(scene["name"], {}))
     SCENES.write_text("[\n" + ",\n".join("  " + json.dumps(s, ensure_ascii=False) for s in scenes) + "\n]\n")

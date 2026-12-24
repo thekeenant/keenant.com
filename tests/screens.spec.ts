@@ -56,7 +56,7 @@ for (const viewport of viewports) {
         // BaseLayout reads localStorage "theme" before first paint.
         await page.addInitScript((t: string) => {
           window.localStorage.setItem("theme", t);
-          window.localStorage.setItem("skyline", "2026-05-16-1752"); // random otherwise
+          window.localStorage.setItem("skyline", "2026-05-16"); // random otherwise
         }, theme);
       });
 
